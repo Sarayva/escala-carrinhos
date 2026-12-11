@@ -1,0 +1,3850 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Arranjo — Carrinhos & Display</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d8e0eb;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --navy: #1b365d;
+      --navy-hover: #142947;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --free-bg: #d9ead3;
+      --free-bg-hover: #c6e0bc;
+      --free-text: #1e3a1e;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --success: #16a34a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 18px 44px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      filter: brightness(0.92);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      filter: brightness(0.92);
+    }
+
+    .btn-warn {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Schedule Mode Bar */
+    .mode-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: #eef2f7;
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .mode-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Status cards */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-main {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .status-list {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+
+    .status-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+      padding-bottom: 3px;
+    }
+
+    .status-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .conflict-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .conflict-banner.visible {
+      display: flex;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 30px 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .people-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    /* Schedule Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow-x: auto;
+    }
+
+    table.schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.91rem;
+    }
+
+    .schedule-table th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 10px;
+      border: 1px solid #2b4469;
+      font-size: 0.93rem;
+    }
+
+    .th-loc {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    .schedule-table td {
+      border: 1px solid #475569;
+      padding: 0;
+      vertical-align: middle;
+      text-align: center;
+    }
+
+    .schedule-table tr.day-start td {
+      border-top: 2px solid #0f172a;
+    }
+
+    .day-cell {
+      font-weight: 700;
+      padding: 8px 10px !important;
+      width: 112px;
+      font-size: 0.94rem;
+      letter-spacing: 0.01em;
+    }
+
+    .day-today-badge {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 2px;
+      opacity: 0.92;
+    }
+
+    .period-cell {
+      background: #ffffff;
+      font-weight: 600;
+      padding: 8px 10px !important;
+      width: 94px;
+      color: #1e293b;
+    }
+
+    .slot-cell {
+      position: relative;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      min-width: 185px;
+      height: 44px;
+    }
+
+    .slot-cell.is-free {
+      background: var(--free-bg);
+      color: var(--free-text);
+    }
+
+    .slot-cell.is-free:hover {
+      background: var(--free-bg-hover);
+    }
+
+    .slot-cell.is-occupied {
+      background: #ffffff;
+    }
+
+    .slot-cell.is-occupied:hover {
+      background: #f8fafc;
+    }
+
+    .slot-cell.drag-over {
+      outline: 3px dashed var(--primary) !important;
+      outline-offset: -3px;
+      background: #dbeafe !important;
+    }
+
+    .slot-cell.is-dimmed {
+      opacity: 0.25;
+    }
+
+    .slot-cell.is-highlighted {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+      background: #eff6ff;
+    }
+
+    .slot-cell.has-conflict {
+      background: #fef2f2 !important;
+      outline: 2px solid var(--danger);
+      outline-offset: -2px;
+    }
+
+    .slot-cell.has-person-warn {
+      box-shadow: inset 0 0 0 2px var(--warn);
+    }
+
+    .free-inner {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .free-plus {
+      opacity: 0;
+      font-size: 0.76rem;
+      background: rgba(22, 101, 52, 0.14);
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      transition: opacity 0.12s ease;
+    }
+
+    .slot-cell.is-free:hover .free-plus {
+      opacity: 1;
+    }
+
+    .bookings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px 7px;
+    }
+
+    .booking-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+      cursor: grab;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .booking-item:active {
+      cursor: grabbing;
+    }
+
+    .booking-item:hover {
+      border-color: #94a3b8;
+      background: #e2e8f0;
+    }
+
+    .booking-item.now-active {
+      background: #dcfce7;
+      border-color: #86efac;
+    }
+
+    .booking-item.needs-sub {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+
+    .booking-text {
+      flex: 1;
+      font-size: 0.85rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .booking-time {
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .booking-note {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .booking-loc {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0369a1;
+      margin-top: 2px;
+    }
+
+    .loc-section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.03em;
+      margin: 6px 0 4px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--navy);
+    }
+
+    .loc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    .loc-table th {
+      background: var(--navy);
+      color: #fff;
+      padding: 7px 9px;
+      text-align: left;
+      font-size: 0.8rem;
+    }
+
+    .loc-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .loc-table tr:hover td {
+      background: var(--surface-alt);
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 1px;
+      opacity: 0.35;
+      transition: opacity 0.12s ease;
+    }
+
+    .booking-item:hover .booking-actions {
+      opacity: 1;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text);
+    }
+
+    .icon-btn.delete:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .add-another-btn {
+      border: 1px dashed #cbd5e1;
+      background: transparent;
+      color: #64748b;
+      border-radius: 5px;
+      font-size: 0.73rem;
+      padding: 2px 6px;
+      cursor: pointer;
+      display: none;
+      width: 100%;
+    }
+
+    .slot-cell.is-occupied:hover .add-another-btn {
+      display: block;
+    }
+
+    .add-another-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .conflict-tag {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .conflict-tag.err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .conflict-tag.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .conflict-tag.sub {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+
+    .conflict-tag.solo {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 550px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal.modal-wide {
+      max-width: 980px;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--navy);
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal-footer {
+      padding: 13px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="time"],
+    .form-group input[type="date"],
+    .form-group select,
+    .form-group textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .quick-pick-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+      max-height: 92px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+
+    .pick-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pick-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pick-pill.selected {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: #1e40af;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .alert-box {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-box.error {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .alert-box.warn {
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .preview-canvas-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #e2e8f0;
+      padding: 12px;
+      overflow: auto;
+      text-align: center;
+      max-height: 55vh;
+    }
+
+    .preview-canvas-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      background: #fff;
+    }
+
+    .resource-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .resource-row input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    .people-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .people-table th,
+    .people-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .people-table th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+
+    .whatsapp-preview {
+      width: 100%;
+      min-height: 230px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .legend {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid #64748b;
+      display: inline-block;
+    }
+
+    @media (max-width: 760px) {
+      .form-grid, .form-grid-3, .resource-row {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 14px;
+      }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar .actions,
+      .mode-bar,
+      .status-grid,
+      .filter-bar,
+      .conflict-banner,
+      .booking-actions,
+      .add-another-btn,
+      .free-plus,
+      .legend,
+      .day-today-badge {
+        display: none !important;
+      }
+      .app-shell { max-width: 100%; padding: 0; }
+      .topbar { border: none; box-shadow: none; padding: 0 0 10px; }
+      .table-wrap { border: none; box-shadow: none; overflow: visible; }
+      .schedule-table { min-width: 0; }
+      .booking-item {
+        background: transparent;
+        border: none;
+        padding: 2px 0;
+        justify-content: center;
+        text-align: center;
+      }
+      .slot-cell.is-free, .day-cell, .schedule-table th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>🛒 Gestor de Arranjo — Carrinhos &amp; Display</h1>
+        <p>Clique ou arraste os horários na grade. Tudo salva automaticamente no seu navegador.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnNewBooking">+ Novo Horário</button>
+        <button class="btn" id="btnUndo" disabled title="Desfazer última alteração (Ctrl+Z)">↩️ Desfazer</button>
+        <button class="btn" id="btnPeopleSummary">👥 Participantes</button>
+        <button class="btn" id="btnLocations">📍 Locais</button>
+        <button class="btn btn-navy" id="btnExportImage">🖼️ Exportar PNG</button>
+        <button class="btn btn-success" id="btnWhatsAppText">💬 Texto WhatsApp</button>
+        <button class="btn" id="btnPrint">🖨️ PDF</button>
+        <button class="btn" id="btnSettings">⚙️ Config &amp; Backup</button>
+      </div>
+    </header>
+
+    <!-- Schedule Profile Bar: Fixed vs Current Week -->
+    <section class="mode-bar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="mode-tabs" id="scheduleModeTabs">
+          <button class="mode-tab active" data-mode="fixed">📌 Escala Fixa (Padrão)</button>
+          <button class="mode-tab" data-mode="current">📅 Semana Atual (Exceções)</button>
+        </div>
+        <span class="mode-hint" id="modeHintText"></span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;" id="modeActionButtons"></div>
+    </section>
+
+    <!-- Status Cards -->
+    <section class="status-grid">
+      <div class="card">
+        <div class="card-label">
+          <span>Em uso agora</span>
+          <span class="live-pill"><span class="live-dot"></span><span id="liveClock">--:--</span></span>
+        </div>
+        <ul class="status-list" id="liveNowList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>Escala de Hoje (<span id="todayName">-</span>)</span>
+        </div>
+        <ul class="status-list" id="todaySummaryList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>Resumo da Semana</span>
+        </div>
+        <div class="card-main" id="weekStatsMain">-</div>
+        <div style="font-size: 0.81rem; color: var(--text-muted); margin-top: 4px;" id="weekStatsSub">-</div>
+      </div>
+    </section>
+
+    <!-- Conflict Alert Banner -->
+    <div class="conflict-banner" id="conflictBanner">
+      <div>
+        <strong>⚠️ Atenção aos horários:</strong>
+        <span id="conflictSummaryText"></span>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <section class="filter-bar">
+      <div class="filter-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Buscar participante ou local..." />
+          <button class="clear-search" id="clearSearch" title="Limpar busca">×</button>
+        </div>
+
+        <div class="chip-group" id="statusFilterChips">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="free">Somente Livres</button>
+          <button class="chip" data-filter="occupied">Somente Ocupados</button>
+          <button class="chip" data-filter="attention">Precisa Dupla / Substituto</button>
+        </div>
+
+        <div class="chip-group" id="resourceFilterChips"></div>
+      </div>
+      <div class="people-chips" id="peopleQuickChips"></div>
+    </section>
+
+    <!-- Schedule Table -->
+    <div class="table-wrap">
+      <table class="schedule-table" id="scheduleTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background: #d9ead3;"></span> Livre</span>
+      <span class="legend-item"><span class="swatch" style="background: #dcfce7; border-color: #86efac;"></span> Em uso agora</span>
+      <span class="legend-item"><span class="swatch" style="background: #fff7ed; border-color: #fdba74;"></span> Precisa de substituto</span>
+      <span class="legend-item"><span class="swatch" style="background: #fef2f2; border-color: #dc2626;"></span> Conflito no mesmo carrinho</span>
+      <span class="legend-item"><span class="swatch" style="background: #fff; border: 2px solid #d97706;"></span> Pessoa em 2 locais</span>
+      <span style="margin-left:auto; font-style:italic;">Dica: arraste um card para outro dia ou carrinho para mover rápido.</span>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Booking -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="bookingModalTitle">Agendar Horário</h2>
+        <button class="modal-close" data-close="bookingModal">&times;</button>
+      </div>
+      <form id="bookingForm">
+        <div class="modal-body">
+          <input type="hidden" id="editBookingId" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fieldDay">Dia da Semana</label>
+              <select id="fieldDay" required></select>
+            </div>
+            <div class="form-group">
+              <label for="fieldPeriod">Período</label>
+              <select id="fieldPeriod" required>
+                <option value="Manhã">Manhã</option>
+                <option value="Tarde">Tarde</option>
+                <option value="Noite">Noite</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldResource">Carrinho / Display</label>
+              <select id="fieldResource" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="fieldStart">Horário de Início</label>
+              <input type="time" id="fieldStart" required />
+            </div>
+            <div class="form-group">
+              <label for="fieldEnd">Horário de Término</label>
+              <input type="time" id="fieldEnd" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldPeople">Participante(s) / Dupla (digite ou clique nos nomes abaixo)</label>
+              <input type="text" id="fieldPeople" list="peopleDatalist" placeholder="Ex: Rose e Mari" required />
+              <datalist id="peopleDatalist"></datalist>
+              <div class="quick-pick-wrap" id="modalPeopleQuickPick"></div>
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldLocation">Local de uso (opcional — os participantes escolhem conforme desejarem)</label>
+              <select id="fieldLocation"></select>
+            </div>
+
+            <div class="form-group full">
+              <label class="checkbox-row">
+                <input type="checkbox" id="fieldNeedsSub" />
+                <span>🆘 Marcar como "Precisa de substituto / dupla"</span>
+              </label>
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldNote">Observação (opcional — só aparece aqui para você)</label>
+              <input type="text" id="fieldNote" placeholder="Ex: Pegar chave com..., levar folhetos..." />
+            </div>
+          </div>
+
+          <div class="alert-box error" id="modalConflictError"></div>
+          <div class="alert-box warn" id="modalConflictWarn"></div>
+        </div>
+        <div class="modal-footer">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger btn-sm" id="btnDeleteBooking" style="display: none;">🗑️ Remover</button>
+            <button type="button" class="btn btn-sm" id="btnDuplicateBooking" style="display: none;" title="Cria outro horário igual no local/dia escolhido acima">📄 Salvar como Cópia</button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn" data-close="bookingModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">💾 Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Export PNG -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>🖼️ Exportar Imagem para Participantes (PNG)</h2>
+        <button class="modal-close" data-close="exportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="exportFormatSelect">Tipo de Imagem</label>
+            <select id="exportFormatSelect">
+              <option value="table">Tabela Semanal Completa</option>
+              <option value="free-card">Card Celular — Horários Livres</option>
+              <option value="attention-card">Card Celular — Precisa Dupla/Substituto</option>
+              <option value="locations-card">Tabela de Locais &amp; Endereços</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="exportPaletteGroup">
+            <label for="exportPaletteSelect">Cores da Tabela</label>
+            <select id="exportPaletteSelect">
+              <option value="classic">Clássica (igual à foto)</option>
+              <option value="soft">Suave (tons mais leves)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="exportMergeGroup">
+            <label for="exportMergeSelect">Coluna do Dia</label>
+            <select id="exportMergeSelect">
+              <option value="merged">Bloco único por dia (limpo)</option>
+              <option value="repeated">Repetir dia em cada linha</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="exportBookingLocGroup">
+            <label for="exportBookingLocSelect">Local escolhido no turno</label>
+            <select id="exportBookingLocSelect">
+              <option value="show">Mostrar local (quando definido)</option>
+              <option value="hide">Não mostrar local na tabela</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="exportTitleInput">Título no topo (opcional)</label>
+            <input type="text" id="exportTitleInput" placeholder="Ex: Arranjo de Carrinhos — Semana Atual" />
+          </div>
+
+          <div class="form-group">
+            <label for="exportDatesSelect">Datas na coluna do Dia</label>
+            <select id="exportDatesSelect">
+              <option value="none">Só nome do dia (Segunda, Terça...)</option>
+              <option value="show">Mostrar data (Segunda 14/12)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="exportMondayGroup" style="display:none;">
+            <label for="exportMondayDate">Data da Segunda-feira</label>
+            <input type="date" id="exportMondayDate" />
+          </div>
+
+          <div class="form-group" id="exportFooterGroup">
+            <label for="exportFooterCheck">Rodapé informativo</label>
+            <select id="exportFooterCheck">
+              <option value="date">Mostrar data de atualização</option>
+              <option value="none">Sem rodapé</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="preview-canvas-wrap">
+          <img id="exportPreviewImg" alt="Prévia da imagem exportada" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size: 0.81rem; color: var(--text-muted);">Prévia em tempo real — exatamente como vai aparecer no WhatsApp.</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn" data-close="exportModal">Fechar</button>
+          <button type="button" class="btn btn-primary" id="btnCopyPng">📋 Copiar Imagem</button>
+          <button type="button" class="btn btn-navy" id="btnDownloadPng">⬇️ Baixar PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: People Summary & Rename -->
+  <div class="modal-backdrop" id="peopleModal">
+    <div class="modal modal-wide" style="max-width: 720px;">
+      <div class="modal-header">
+        <h2>👥 Participantes &amp; Distribuição de Turnos</h2>
+        <button class="modal-close" data-close="peopleModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">
+          Veja quantos turnos e horas cada pessoa está fazendo nesta escala. Você pode clicar no nome para filtrar na tabela ou padronizar um nome digitado diferente (ex.: <em>Marcia</em> → <em>Márcia</em>).
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="people-table">
+            <thead>
+              <tr>
+                <th>Participante</th>
+                <th>Turnos</th>
+                <th>Horas/Sem</th>
+                <th>Dias / Locais</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="peopleSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button type="button" class="btn btn-primary" data-close="peopleModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: WhatsApp Text -->
+  <div class="modal-backdrop" id="whatsappModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>💬 Texto Pronto para WhatsApp</h2>
+        <button class="modal-close" data-close="whatsappModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="chip-group" id="waModeChips">
+          <button class="chip active" data-wa-mode="full">Escala Completa</button>
+          <button class="chip" data-wa-mode="free">Horários Livres</button>
+          <button class="chip" data-wa-mode="today">Somente Hoje</button>
+          <button class="chip" data-wa-mode="subs">Precisa Dupla/Subst.</button>
+          <button class="chip" data-wa-mode="locations">Lista de Locais</button>
+        </div>
+        <textarea class="whatsapp-preview" id="waTextOutput" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close="whatsappModal">Fechar</button>
+        <button type="button" class="btn btn-success" id="btnCopyWaText">📋 Copiar Texto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Locations Catalog -->
+  <div class="modal-backdrop" id="locationsModal">
+    <div class="modal modal-wide" style="max-width: 860px;">
+      <div class="modal-header">
+        <h2>📍 Locais Disponíveis para Uso Livre</h2>
+        <button class="modal-close" data-close="locationsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">
+          Estes locais não são fixos de um único carrinho — os participantes podem escolher onde ficar conforme desejarem. Você também pode marcar um local específico em qualquer horário ou exportar esta lista para o grupo.
+        </p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="locSearchInput" placeholder="Buscar local ou rua..." style="flex:1; min-width:200px; padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem;" />
+          <button type="button" class="btn btn-sm btn-navy" id="btnExportLocationsPng">🖼️ Exportar Imagem dos Locais</button>
+          <button type="button" class="btn btn-sm btn-success" id="btnCopyLocationsWa">💬 Copiar Lista p/ WhatsApp</button>
+        </div>
+
+        <div id="locationsCatalogContainer" style="max-height: 46vh; overflow-y: auto; padding-right: 4px;"></div>
+
+        <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--navy); margin-bottom:8px;">+ Adicionar novo local</div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="newLocName">Nome do Local</label>
+              <input type="text" id="newLocName" placeholder="Ex: Praça Central" />
+            </div>
+            <div class="form-group">
+              <label for="newLocAddress">Endereço</label>
+              <input type="text" id="newLocAddress" placeholder="Ex: Av. Gastão Vidigal, 1000" />
+            </div>
+            <div class="form-group">
+              <label for="newLocCategory">Categoria</label>
+              <div style="display:flex; gap:6px;">
+                <select id="newLocCategory" style="flex:1;">
+                  <option value="novo">Local Novo</option>
+                  <option value="trabalhado">Já Trabalhado</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddLocation">Adicionar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:0.8rem; color:var(--text-muted);" id="locCountFooter">18 locais cadastrados</span>
+        <button type="button" class="btn btn-primary" data-close="locationsModal">Concluído</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings & Backup -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ Configurar Dias, Carrinhos &amp; Backup</h2>
+        <button class="modal-close" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="toggleSunday" />
+            <span>Incluir <strong>Domingo</strong> na tabela e na exportação</span>
+          </label>
+          <label class="checkbox-row" style="margin-top:6px;">
+            <input type="checkbox" id="toggleMergeTable" />
+            <span>Mesclar coluna do Dia na visualização da tabela</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>Carrinhos / Pontos de Exposição (Nome e Local/Ponto de apoio)</label>
+          <div id="resourcesList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <div style="display: flex; gap: 8px; margin-top: 6px; flex-wrap:wrap;">
+            <input type="text" id="newResourceInput" placeholder="Nome (ex: Carrinho 3)" style="flex: 1; min-width:140px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;" />
+            <input type="text" id="newResourceLocInput" placeholder="Local/Ponto (opcional)" style="flex: 1; min-width:140px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddResource">+ Adicionar</button>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); width: 100%;" />
+
+        <div class="form-group">
+          <label>Backup dos Dados (Arquivo JSON)</label>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn" id="btnExportJson">⬇️ Salvar Backup (.json)</button>
+            <button type="button" class="btn" id="btnImportJsonTrigger">⬆️ Restaurar Backup (.json)</button>
+            <input type="file" id="importJsonFile" accept=".json,application/json" style="display: none;" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Restaurar tabela original da imagem</label>
+          <div>
+            <button type="button" class="btn btn-danger btn-sm" id="btnResetDefault">↺ Voltar aos dados iniciais da foto</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button type="button" class="btn btn-primary" data-close="settingsModal">Concluído</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "arranjo_carrinho_state_v1";
+      const MAX_UNDO = 30;
+
+      const ALL_DAYS = [
+        { key: "Segunda", jsDay: 1, offset: 0, bg: "#3366ff", text: "#ffffff", softBg: "#dbeafe", softText: "#1e3a8a" },
+        { key: "Terça",   jsDay: 2, offset: 1, bg: "#fce5cd", text: "#111111", softBg: "#ffedd5", softText: "#7c2d12" },
+        { key: "Quarta",  jsDay: 3, offset: 2, bg: "#0b5394", text: "#ffffff", softBg: "#e0e7ff", softText: "#1e1b4b" },
+        { key: "Quinta",  jsDay: 4, offset: 3, bg: "#ff00ff", text: "#111111", softBg: "#fae8ff", softText: "#701a75" },
+        { key: "Sexta",   jsDay: 5, offset: 4, bg: "#e6b8af", text: "#111111", softBg: "#fee2e2", softText: "#7f1d1d" },
+        { key: "Sábado",  jsDay: 6, offset: 5, bg: "#f1c232", text: "#111111", softBg: "#fef3c7", softText: "#78350f" },
+        { key: "Domingo", jsDay: 0, offset: 6, bg: "#cfe2f3", text: "#111111", softBg: "#f1f5f9", softText: "#334155" }
+      ];
+
+      const PERIODS = ["Manhã", "Tarde", "Noite"];
+
+      function getDefaultLocations() {
+        return [
+          // LOCAIS NOVOS
+          { id: "loc1", name: "Condomínio Residencial Versailles", address: "Av. Gastão Vidigal, 2431 - Zona 08", category: "novo" },
+          { id: "loc2", name: "UBS Céu Azul", address: "Rua Antônio Miles, 460", category: "novo" },
+          { id: "loc3", name: "CMEI Mafalda Noemia Barletta Villanova (Creche Céu Azul)", address: "R. Pioneiro Ismael Miles, 287", category: "novo" },
+          { id: "loc4", name: "CMEI Jardim Catedral (Creche Catedral)", address: "R. Antônio José Beraldo", category: "novo" },
+          { id: "loc5", name: "Praça Abílio Nagib Neme (Praça Próx. Salão do Reino)", address: "Próx. Salão do Reino", category: "novo" },
+          { id: "loc6", name: "Praça Henrique Fregadolli (Praça Amigão)", address: "Av. Gastão Vidigal", category: "novo" },
+          { id: "loc7", name: "Centro Esportivo São Silvestre (Próximo Dirce)", address: "R. Pioneiro Arthur Henschel, s/n", category: "novo" },
+          { id: "loc8", name: "Academia Conquiste Saúde", address: "Av. Dr. Gastão Vidigal, 3327", category: "novo" },
+          { id: "loc9", name: "CMEI - Jardim Catedral", address: "R. José Fregadolli, s/n", category: "novo" },
+          // LOCAIS JÁ TRABALHADOS
+          { id: "loc10", name: "Residencial Világio Treviso (Antigo Condominio Leila)", address: "Av. José Alves Nendo, 1256", category: "trabalhado" },
+          { id: "loc11", name: "Supermercado Cataneo", address: "Rua Pio. Gertrude H. F. 7931", category: "trabalhado" },
+          { id: "loc12", name: "Escola Municipal Otávio Periotto (Escola Jd. São Silvestre)", address: "Rua Pioneiro Arthur Henschel, 287", category: "trabalhado" },
+          { id: "loc13", name: "UBS São Silvestre", address: "Rua Pioneiro Euclides Gavioli, 287", category: "trabalhado" },
+          { id: "loc14", name: "Supermercados Bom Dia Paraíso (Av. Gastão Vidigal)", address: "Av. Gastão Vidigal, 2202", category: "trabalhado" },
+          { id: "loc15", name: "Supermercados Bom Dia Paraíso (Av. José Alves Nendo)", address: "José Alves Nendo, 580", category: "trabalhado" },
+          { id: "loc16", name: "Flávia Panificadora e Confeitaria", address: "Av. José Alves Nendo, 337", category: "trabalhado" },
+          { id: "loc17", name: "Panificadora Nosso Pão", address: "Av. Carmem Miranda, 4921", category: "trabalhado" },
+          { id: "loc18", name: "Condomínio Saint Etienne", address: "Av. Gastão Vidigal, 2655 - Zona 08", category: "trabalhado" }
+        ];
+      }
+
+      function getDefaultBookings() {
+        return [
+          { id: "b1", day: "Segunda", period: "Manhã", resourceId: "c1", start: "08:00", end: "10:00", people: "Marineti", note: "", needsSub: false },
+          { id: "b2", day: "Segunda", period: "Manhã", resourceId: "c2", start: "08:00", end: "11:00", people: "Valeria e Marcia", note: "", needsSub: false },
+          { id: "b3", day: "Segunda", period: "Tarde", resourceId: "c1", start: "14:00", end: "15:00", people: "Antony e Joyce", note: "", needsSub: false },
+          { id: "b4", day: "Terça", period: "Manhã", resourceId: "c1", start: "07:00", end: "08:30", people: "Rose e Kati/Gabi", note: "", needsSub: false },
+          { id: "b5", day: "Terça", period: "Tarde", resourceId: "c1", start: "11:00", end: "13:00", people: "Rose e Helan", note: "", needsSub: false },
+          { id: "b6", day: "Terça", period: "Tarde", resourceId: "disp", start: "15:00", end: "17:00", people: "Leandro e Dirce", note: "", needsSub: false },
+          { id: "b7", day: "Quarta", period: "Manhã", resourceId: "c1", start: "07:00", end: "09:00", people: "Rose e Mari", note: "", needsSub: false },
+          { id: "b8", day: "Quarta", period: "Tarde", resourceId: "c1", start: "14:00", end: "16:00", people: "Helena e Lúcia", note: "", needsSub: false },
+          { id: "b9", day: "Quarta", period: "Tarde", resourceId: "c2", start: "14:00", end: "15:00", people: "Joyce e Gabi", note: "", needsSub: false },
+          { id: "b10", day: "Quinta", period: "Noite", resourceId: "c1", start: "19:30", end: "21:00", people: "Kelvin e Marcos/José T.", note: "", needsSub: false },
+          { id: "b11", day: "Quinta", period: "Noite", resourceId: "c2", start: "19:00", end: "21:00", people: "Diogo e Tânia", note: "", needsSub: false },
+          { id: "b12", day: "Sexta", period: "Tarde", resourceId: "c1", start: "14:30", end: "16:30", people: "Joyce e Carol", note: "", needsSub: false },
+          { id: "b13", day: "Sexta", period: "Tarde", resourceId: "c2", start: "16:30", end: "18:30", people: "Márcia e Valda", note: "", needsSub: false },
+          { id: "b14", day: "Sábado", period: "Manhã", resourceId: "c1", start: "07:30", end: "13:00", people: "Rose", note: "", needsSub: false },
+          { id: "b15", day: "Sábado", period: "Tarde", resourceId: "c2", start: "11:30", end: "13:30", people: "Gabriel e Mellissa", note: "", needsSub: false }
+        ];
+      }
+
+      function deepCopy(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function getDefaultMondayISO() {
+        const now = new Date();
+        const day = now.getDay(); // 0=Sun, 1=Mon...
+        const diffToMon = day === 0 ? -6 : 1 - day;
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        const y = mon.getFullYear();
+        const m = String(mon.getMonth() + 1).padStart(2, "0");
+        const d = String(mon.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function createInitialState() {
+        const initialBookings = getDefaultBookings();
+        return {
+          includeSunday: false,
+          mergeTableDays: true,
+          activeSchedule: "fixed", // "fixed" | "current"
+          exportTitle: "",
+          exportFooter: "date",
+          exportFormat: "table",
+          exportPalette: "classic",
+          exportMerge: "merged",
+          exportDates: "none",
+          exportMondayDate: getDefaultMondayISO(),
+          exportShowBookingLoc: "show",
+          locations: getDefaultLocations(),
+          resources: [
+            { id: "c1", name: "Carrinho 1", location: "" },
+            { id: "c2", name: "Carrinho 2", location: "" },
+            { id: "disp", name: "Display", location: "" }
+          ],
+          schedules: {
+            fixed: deepCopy(initialBookings),
+            current: deepCopy(initialBookings)
+          }
+        };
+      }
+
+      function migrateState(parsed) {
+        const base = createInitialState();
+        if (!parsed || !Array.isArray(parsed.resources)) return base;
+
+        const merged = { ...base, ...parsed };
+        merged.resources = parsed.resources.map((r) => ({
+          id: r.id,
+          name: r.name,
+          location: r.location || ""
+        }));
+
+        if (!merged.schedules) {
+          const oldBookings = Array.isArray(parsed.bookings) ? parsed.bookings : getDefaultBookings();
+          merged.schedules = {
+            fixed: deepCopy(oldBookings),
+            current: deepCopy(oldBookings)
+          };
+        }
+        if (!Array.isArray(merged.schedules.fixed)) merged.schedules.fixed = getDefaultBookings();
+        if (!Array.isArray(merged.schedules.current)) merged.schedules.current = deepCopy(merged.schedules.fixed);
+        if (!Array.isArray(merged.locations) || merged.locations.length === 0) merged.locations = getDefaultLocations();
+        if (!merged.exportShowBookingLoc) merged.exportShowBookingLoc = "show";
+        if (!merged.exportMondayDate) merged.exportMondayDate = getDefaultMondayISO();
+        delete merged.bookings;
+        return merged;
+      }
+
+      let state = loadState();
+      let undoStack = [];
+      let draggedBookingId = null;
+
+      let filters = {
+        search: "",
+        status: "all", // all | free | occupied | attention
+        resourceId: "all"
+      };
+      let waMode = "full";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          return migrateState(JSON.parse(raw));
+        } catch {
+          return createInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast("Não foi possível salvar no navegador.");
+        }
+      }
+
+      function getActiveBookings() {
+        return state.schedules[state.activeSchedule] || [];
+      }
+
+      function setActiveBookings(list) {
+        state.schedules[state.activeSchedule] = list;
+      }
+
+      function pushUndo() {
+        undoStack.push(
+          deepCopy({
+            schedules: state.schedules,
+            resources: state.resources,
+            locations: state.locations,
+            includeSunday: state.includeSunday,
+            activeSchedule: state.activeSchedule
+          })
+        );
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        updateUndoButton();
+      }
+
+      function undo() {
+        if (undoStack.length === 0) return;
+        const snap = undoStack.pop();
+        state.schedules = snap.schedules;
+        state.resources = snap.resources;
+        if (snap.locations) state.locations = snap.locations;
+        state.includeSunday = snap.includeSunday;
+        state.activeSchedule = snap.activeSchedule;
+        saveState();
+        updateUndoButton();
+        renderAll();
+        showToast("Última alteração desfeita!");
+      }
+
+      function updateUndoButton() {
+        const btn = document.getElementById("btnUndo");
+        btn.disabled = undoStack.length === 0;
+        btn.textContent = undoStack.length > 0 ? `↩️ Desfazer (${undoStack.length})` : "↩️ Desfazer";
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toMinutes(hhmm) {
+        const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function formatDisplayTime(hhmm) {
+        if (!hhmm) return "";
+        const [h, m] = hhmm.split(":");
+        return `${parseInt(h, 10)}:${m}`;
+      }
+
+      function getLocationById(id) {
+        if (!id) return null;
+        return (state.locations || []).find((l) => l.id === id) || null;
+      }
+
+      function formatBookingLine(b, includeLoc = false) {
+        const prefix = b.needsSub ? "[PRECISA SUBST.] " : "";
+        const loc = includeLoc && b.locationId ? getLocationById(b.locationId) : null;
+        const locSuffix = loc ? ` (${loc.name})` : "";
+        return `${prefix}${formatDisplayTime(b.start)} - ${formatDisplayTime(b.end)} - ${b.people}${locSuffix}`;
+      }
+
+      function getActiveDays() {
+        return state.includeSunday ? ALL_DAYS : ALL_DAYS.filter((d) => d.key !== "Domingo");
+      }
+
+      function splitPeopleTokens(peopleStr) {
+        return String(peopleStr || "")
+          .split(/\s+e\s+|\/|,|&/i)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function normalizeText(str) {
+        return String(str || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim();
+      }
+
+      function getAllPeopleNames() {
+        const map = new Map();
+        const all = [...state.schedules.fixed, ...state.schedules.current];
+        all.forEach((b) => {
+          splitPeopleTokens(b.people).forEach((name) => {
+            const key = normalizeText(name);
+            if (key && !map.has(key)) map.set(key, name);
+          });
+        });
+        return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      }
+
+      function detectConflicts() {
+        const bookings = getActiveBookings();
+        const resourceConflicts = new Set();
+        const personWarnings = new Set();
+        const messages = [];
+
+        const byDay = new Map();
+        bookings.forEach((b) => {
+          if (!byDay.has(b.day)) byDay.set(b.day, []);
+          byDay.get(b.day).push(b);
+        });
+
+        byDay.forEach((list, day) => {
+          for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+              const a = list[i];
+              const b = list[j];
+              const overlaps = toMinutes(a.start) < toMinutes(b.end) && toMinutes(b.start) < toMinutes(a.end);
+              if (!overlaps) continue;
+
+              if (a.resourceId === b.resourceId) {
+                resourceConflicts.add(a.id);
+                resourceConflicts.add(b.id);
+                const res = state.resources.find((r) => r.id === a.resourceId);
+                messages.push(
+                  `${day} (${res ? res.name : ""}): ${formatDisplayTime(a.start)}-${formatDisplayTime(a.end)} (${a.people}) cruza com ${formatDisplayTime(b.start)}-${formatDisplayTime(b.end)} (${b.people})`
+                );
+              } else {
+                const tokensA = splitPeopleTokens(a.people).map(normalizeText);
+                const tokensB = splitPeopleTokens(b.people).map(normalizeText);
+                const shared = tokensA.filter((t) => tokensB.includes(t));
+                if (shared.length > 0) {
+                  personWarnings.add(a.id);
+                  personWarnings.add(b.id);
+                  messages.push(
+                    `${day}: "${shared[0]}" está em dois locais no mesmo horário (${formatDisplayTime(a.start)}-${formatDisplayTime(a.end)} e ${formatDisplayTime(b.start)}-${formatDisplayTime(b.end)})`
+                  );
+                }
+                if (a.locationId && b.locationId && a.locationId === b.locationId) {
+                  const loc = getLocationById(a.locationId);
+                  personWarnings.add(a.id);
+                  personWarnings.add(b.id);
+                  messages.push(
+                    `${day}: dois carrinhos marcaram o mesmo local "${loc ? loc.name : ""}" no mesmo horário (${formatDisplayTime(a.start)}-${formatDisplayTime(a.end)} e ${formatDisplayTime(b.start)}-${formatDisplayTime(b.end)})`
+                  );
+                }
+              }
+            }
+          }
+        });
+
+        return { resourceConflicts, personWarnings, messages };
+      }
+
+      function getCurrentDayAndMinutes() {
+        const now = new Date();
+        const dayObj = ALL_DAYS.find((d) => d.jsDay === now.getDay()) || ALL_DAYS[0];
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        return { dayKey: dayObj.key, mins, clock };
+      }
+
+      function renderModeBar() {
+        document.querySelectorAll("#scheduleModeTabs .mode-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.mode === state.activeSchedule);
+        });
+
+        const hint = document.getElementById("modeHintText");
+        const actWrap = document.getElementById("modeActionButtons");
+        actWrap.innerHTML = "";
+
+        if (state.activeSchedule === "fixed") {
+          hint.textContent = "Modelo permanente que se repete toda semana.";
+          const btnCopyToCurrent = document.createElement("button");
+          btnCopyToCurrent.className = "btn btn-sm";
+          btnCopyToCurrent.textContent = "📋 Copiar Fixa → Semana Atual";
+          btnCopyToCurrent.addEventListener("click", () => {
+            if (!confirm("Copiar toda a Escala Fixa para a Semana Atual? Isso substitui os ajustes temporários desta semana.")) return;
+            pushUndo();
+            state.schedules.current = deepCopy(state.schedules.fixed);
+            state.activeSchedule = "current";
+            saveState();
+            renderAll();
+            showToast("Escala Fixa copiada para a Semana Atual!");
+          });
+          actWrap.appendChild(btnCopyToCurrent);
+        } else {
+          hint.textContent = "Edite aqui trocas ou faltas só desta semana sem alterar a Escala Fixa.";
+          const btnResetCurrent = document.createElement("button");
+          btnResetCurrent.className = "btn btn-sm btn-warn";
+          btnResetCurrent.textContent = "↺ Resetar p/ Escala Fixa";
+          btnResetCurrent.addEventListener("click", () => {
+            if (!confirm("Descartar alterações desta semana e copiar novamente da Escala Fixa?")) return;
+            pushUndo();
+            state.schedules.current = deepCopy(state.schedules.fixed);
+            saveState();
+            renderAll();
+            showToast("Semana Atual restaurada a partir da Escala Fixa.");
+          });
+
+          const btnPromote = document.createElement("button");
+          btnPromote.className = "btn btn-sm";
+          btnPromote.textContent = "📌 Tornar esta a Escala Fixa";
+          btnPromote.addEventListener("click", () => {
+            if (!confirm("Substituir a Escala Fixa permanente pelos horários desta semana?")) return;
+            pushUndo();
+            state.schedules.fixed = deepCopy(state.schedules.current);
+            saveState();
+            renderAll();
+            showToast("Escala Fixa atualizada!");
+          });
+
+          actWrap.appendChild(btnResetCurrent);
+          actWrap.appendChild(btnPromote);
+        }
+      }
+
+      function renderStatusCards(conflicts) {
+        const bookings = getActiveBookings();
+        const { dayKey, mins, clock } = getCurrentDayAndMinutes();
+        document.getElementById("liveClock").textContent = clock;
+        document.getElementById("todayName").textContent = dayKey;
+
+        const liveList = document.getElementById("liveNowList");
+        liveList.innerHTML = "";
+        state.resources.forEach((res) => {
+          const active = bookings.filter(
+            (b) => b.day === dayKey && b.resourceId === res.id && toMinutes(b.start) <= mins && mins < toMinutes(b.end)
+          );
+          const li = document.createElement("li");
+          if (active.length > 0) {
+            const desc = active.map((a) => `${a.people} (até ${formatDisplayTime(a.end)})`).join(", ");
+            li.innerHTML = `<strong>${escapeHtml(res.name)}</strong><span style="color:#166534;font-weight:600;">${escapeHtml(desc)}</span>`;
+          } else {
+            li.innerHTML = `<strong>${escapeHtml(res.name)}</strong><span style="color:#64748b;">Livre agora</span>`;
+          }
+          liveList.appendChild(li);
+        });
+
+        const todayList = document.getElementById("todaySummaryList");
+        todayList.innerHTML = "";
+        const todayBookings = bookings
+          .filter((b) => b.day === dayKey)
+          .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+        if (todayBookings.length === 0) {
+          todayList.innerHTML = `<li style="color:#64748b;">Nenhum agendamento hoje (todos livres).</li>`;
+        } else {
+          todayBookings.slice(0, 4).forEach((b) => {
+            const res = state.resources.find((r) => r.id === b.resourceId);
+            const li = document.createElement("li");
+            li.innerHTML = `<span><strong>${escapeHtml(formatDisplayTime(b.start))}–${escapeHtml(formatDisplayTime(b.end))}</strong> · ${escapeHtml(b.people)}</span><span style="color:#475569;">${escapeHtml(res ? res.name : "")}</span>`;
+            todayList.appendChild(li);
+          });
+          if (todayBookings.length > 4) {
+            const li = document.createElement("li");
+            li.innerHTML = `<span style="color:#64748b;">+ ${todayBookings.length - 4} outro(s) horário(s) hoje</span>`;
+            todayList.appendChild(li);
+          }
+        }
+
+        const days = getActiveDays();
+        const totalSlots = days.length * PERIODS.length * state.resources.length;
+        let occupiedSlots = 0;
+        days.forEach((d) => {
+          PERIODS.forEach((p) => {
+            state.resources.forEach((r) => {
+              if (bookings.some((b) => b.day === d.key && b.period === p && b.resourceId === r.id)) occupiedSlots++;
+            });
+          });
+        });
+        const freeSlots = totalSlots - occupiedSlots;
+        const attentionCount = bookings.filter((b) => b.needsSub || splitPeopleTokens(b.people).length === 1).length;
+
+        document.getElementById("weekStatsMain").textContent = `${bookings.length} turno(s) · ${freeSlots} espaço(s) livre(s)`;
+        document.getElementById("weekStatsSub").textContent =
+          conflicts.messages.length > 0
+            ? `⚠️ ${conflicts.messages.length} conflito(s) · ${attentionCount} turno(s) c/ 1 pessoa ou substituição`
+            : `✅ Sem conflitos · ${attentionCount} turno(s) com 1 pessoa ou substituição`;
+
+        const banner = document.getElementById("conflictBanner");
+        if (conflicts.messages.length > 0) {
+          banner.classList.add("visible");
+          document.getElementById("conflictSummaryText").textContent = conflicts.messages.join(" | ");
+        } else {
+          banner.classList.remove("visible");
+        }
+      }
+
+      function renderFilterBars() {
+        const resContainer = document.getElementById("resourceFilterChips");
+        resContainer.innerHTML = `<button class="chip ${filters.resourceId === "all" ? "active" : ""}" data-res="all">Todos recursos</button>`;
+        state.resources.forEach((r) => {
+          const btn = document.createElement("button");
+          btn.className = `chip ${filters.resourceId === r.id ? "active" : ""}`;
+          btn.dataset.res = r.id;
+          btn.textContent = r.name;
+          resContainer.appendChild(btn);
+        });
+
+        const peopleContainer = document.getElementById("peopleQuickChips");
+        const people = getAllPeopleNames();
+        peopleContainer.innerHTML = `<span style="font-weight:600;">Pessoas:</span>`;
+        people.forEach((name) => {
+          const btn = document.createElement("button");
+          const active = normalizeText(filters.search) === normalizeText(name);
+          btn.className = `chip ${active ? "active" : ""}`;
+          btn.textContent = name;
+          btn.addEventListener("click", () => {
+            const input = document.getElementById("searchInput");
+            if (normalizeText(filters.search) === normalizeText(name)) {
+              filters.search = "";
+              input.value = "";
+            } else {
+              filters.search = name;
+              input.value = name;
+            }
+            document.getElementById("clearSearch").style.display = filters.search ? "block" : "none";
+            renderAll();
+          });
+          peopleContainer.appendChild(btn);
+        });
+
+        const datalist = document.getElementById("peopleDatalist");
+        datalist.innerHTML = "";
+        people.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          datalist.appendChild(opt);
+        });
+      }
+
+      function renderTable(conflicts) {
+        const bookings = getActiveBookings();
+        const days = getActiveDays();
+        const { dayKey: todayKey, mins: nowMins } = getCurrentDayAndMinutes();
+        const searchNorm = normalizeText(filters.search);
+
+        const visibleResources =
+          filters.resourceId === "all"
+            ? state.resources
+            : state.resources.filter((r) => r.id === filters.resourceId);
+
+        const thead = document.getElementById("tableHead");
+        thead.innerHTML = "";
+        const headTr = document.createElement("tr");
+        headTr.innerHTML = `<th>Dia</th><th>Período</th>`;
+        visibleResources.forEach((r) => {
+          const th = document.createElement("th");
+          th.innerHTML = escapeHtml(r.name) + (r.location ? `<span class="th-loc">📍 ${escapeHtml(r.location)}</span>` : "");
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        days.forEach((dayObj) => {
+          PERIODS.forEach((period, pIdx) => {
+            const tr = document.createElement("tr");
+            if (pIdx === 0) tr.classList.add("day-start");
+
+            if (!state.mergeTableDays || pIdx === 0) {
+              const dayTd = document.createElement("td");
+              dayTd.className = "day-cell";
+              if (state.mergeTableDays) dayTd.rowSpan = PERIODS.length;
+              dayTd.style.background = dayObj.bg;
+              dayTd.style.color = dayObj.text;
+              dayTd.innerHTML =
+                escapeHtml(dayObj.key) +
+                (dayObj.key === todayKey ? `<span class="day-today-badge">• Hoje</span>` : "");
+              tr.appendChild(dayTd);
+            }
+
+            const periodTd = document.createElement("td");
+            periodTd.className = "period-cell";
+            periodTd.textContent = period;
+            tr.appendChild(periodTd);
+
+            visibleResources.forEach((res) => {
+              const cellBookings = bookings
+                .filter((b) => b.day === dayObj.key && b.period === period && b.resourceId === res.id)
+                .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+              const isFree = cellBookings.length === 0;
+              const td = document.createElement("td");
+              td.className = `slot-cell ${isFree ? "is-free" : "is-occupied"}`;
+
+              const matchesSearch =
+                !searchNorm ||
+                cellBookings.some((b) => {
+                  const loc = b.locationId ? getLocationById(b.locationId) : null;
+                  return (
+                    normalizeText(b.people).includes(searchNorm) ||
+                    normalizeText(b.note).includes(searchNorm) ||
+                    (loc && (normalizeText(loc.name).includes(searchNorm) || normalizeText(loc.address).includes(searchNorm)))
+                  );
+                }) ||
+                normalizeText(res.location).includes(searchNorm);
+
+              const hasAttention = cellBookings.some((b) => b.needsSub || splitPeopleTokens(b.people).length === 1);
+
+              let dimmed = false;
+              if (filters.status === "free" && !isFree) dimmed = true;
+              if (filters.status === "occupied" && isFree) dimmed = true;
+              if (filters.status === "attention" && !hasAttention) dimmed = true;
+              if (searchNorm && !matchesSearch) dimmed = true;
+              if (dimmed) td.classList.add("is-dimmed");
+              if (searchNorm && matchesSearch && !isFree) td.classList.add("is-highlighted");
+
+              const hasResConflict = cellBookings.some((b) => conflicts.resourceConflicts.has(b.id));
+              const hasPersonWarn = cellBookings.some((b) => conflicts.personWarnings.has(b.id));
+              if (hasResConflict) td.classList.add("has-conflict");
+              else if (hasPersonWarn) td.classList.add("has-person-warn");
+
+              // Drag & drop target
+              td.addEventListener("dragover", (e) => {
+                if (!draggedBookingId) return;
+                e.preventDefault();
+                td.classList.add("drag-over");
+              });
+              td.addEventListener("dragleave", () => td.classList.remove("drag-over"));
+              td.addEventListener("drop", (e) => {
+                e.preventDefault();
+                td.classList.remove("drag-over");
+                if (!draggedBookingId) return;
+                moveBookingToCell(draggedBookingId, dayObj.key, period, res.id);
+                draggedBookingId = null;
+              });
+
+              if (isFree) {
+                td.innerHTML = `<div class="free-inner"><span>Livre</span><span class="free-plus">+ Agendar</span></div>`;
+                td.addEventListener("click", () => {
+                  openBookingModal({ day: dayObj.key, period, resourceId: res.id });
+                });
+              } else {
+                const stack = document.createElement("div");
+                stack.className = "bookings-stack";
+
+                cellBookings.forEach((b) => {
+                  const item = document.createElement("div");
+                  const isNow = dayObj.key === todayKey && toMinutes(b.start) <= nowMins && nowMins < toMinutes(b.end);
+                  item.className = `booking-item ${isNow ? "now-active" : ""} ${b.needsSub ? "needs-sub" : ""}`;
+                  item.draggable = true;
+
+                  item.addEventListener("dragstart", (e) => {
+                    draggedBookingId = b.id;
+                    e.dataTransfer.effectAllowed = "move";
+                    e.dataTransfer.setData("text/plain", b.id);
+                  });
+                  item.addEventListener("dragend", () => {
+                    draggedBookingId = null;
+                    document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+                  });
+
+                  const textDiv = document.createElement("div");
+                  textDiv.className = "booking-text";
+                  let html = `<span class="booking-time">${escapeHtml(formatDisplayTime(b.start))} - ${escapeHtml(formatDisplayTime(b.end))}</span> - ${escapeHtml(b.people)}`;
+                  const bLoc = b.locationId ? getLocationById(b.locationId) : null;
+                  if (bLoc) {
+                    html += `<span class="booking-loc" title="${escapeHtml(bLoc.address)}">📍 ${escapeHtml(bLoc.name)}</span>`;
+                  }
+                  if (b.note) {
+                    html += `<span class="booking-note">📝 ${escapeHtml(b.note)}</span>`;
+                  }
+
+                  const badges = [];
+                  if (conflicts.resourceConflicts.has(b.id)) badges.push(`<span class="conflict-tag err">Conflito de horário</span>`);
+                  else if (conflicts.personWarnings.has(b.id)) badges.push(`<span class="conflict-tag warn">Pessoa em 2 locais</span>`);
+                  if (b.needsSub) badges.push(`<span class="conflict-tag sub">🆘 Precisa substituto</span>`);
+                  else if (splitPeopleTokens(b.people).length === 1) badges.push(`<span class="conflict-tag solo">👤 Só 1 pessoa</span>`);
+                  if (badges.length) html += `<div class="badge-row">${badges.join("")}</div>`;
+
+                  textDiv.innerHTML = html;
+
+                  const actionsDiv = document.createElement("div");
+                  actionsDiv.className = "booking-actions";
+
+                  const editBtn = document.createElement("button");
+                  editBtn.className = "icon-btn";
+                  editBtn.title = "Editar";
+                  editBtn.textContent = "✏️";
+                  editBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openBookingModal({ booking: b });
+                  });
+
+                  const delBtn = document.createElement("button");
+                  delBtn.className = "icon-btn delete";
+                  delBtn.title = "Remover";
+                  delBtn.textContent = "🗑️";
+                  delBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    deleteBooking(b.id);
+                  });
+
+                  actionsDiv.appendChild(editBtn);
+                  actionsDiv.appendChild(delBtn);
+                  item.appendChild(textDiv);
+                  item.appendChild(actionsDiv);
+
+                  item.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openBookingModal({ booking: b });
+                  });
+
+                  stack.appendChild(item);
+                });
+
+                const addMoreBtn = document.createElement("button");
+                addMoreBtn.type = "button";
+                addMoreBtn.className = "add-another-btn";
+                addMoreBtn.textContent = "+ Adicionar outro horário neste período";
+                addMoreBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  openBookingModal({ day: dayObj.key, period, resourceId: res.id });
+                });
+                stack.appendChild(addMoreBtn);
+
+                td.appendChild(stack);
+                td.addEventListener("click", () => {
+                  if (cellBookings.length === 1) openBookingModal({ booking: cellBookings[0] });
+                });
+              }
+
+              tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      function renderAll() {
+        updateUndoButton();
+        const locBtn = document.getElementById("btnLocations");
+        if (locBtn) locBtn.textContent = `📍 Locais (${(state.locations || []).length})`;
+        renderModeBar();
+        const conflicts = detectConflicts();
+        renderStatusCards(conflicts);
+        renderFilterBars();
+        renderTable(conflicts);
+      }
+
+      function moveBookingToCell(id, targetDay, targetPeriod, targetResId) {
+        const list = getActiveBookings();
+        const item = list.find((b) => b.id === id);
+        if (!item) return;
+        if (item.day === targetDay && item.period === targetPeriod && item.resourceId === targetResId) return;
+
+        pushUndo();
+        item.day = targetDay;
+        item.period = targetPeriod;
+        item.resourceId = targetResId;
+        saveState();
+        renderAll();
+        showToast(`Horário movido para ${targetDay} (${targetPeriod})!`);
+      }
+
+      // Booking Modal Logic
+      function populateBookingSelects() {
+        const daySel = document.getElementById("fieldDay");
+        daySel.innerHTML = "";
+        getActiveDays().forEach((d) => {
+          const opt = document.createElement("option");
+          opt.value = d.key;
+          opt.textContent = d.key;
+          daySel.appendChild(opt);
+        });
+
+        const resSel = document.getElementById("fieldResource");
+        resSel.innerHTML = "";
+        state.resources.forEach((r) => {
+          const opt = document.createElement("option");
+          opt.value = r.id;
+          opt.textContent = r.location ? `${r.name} (${r.location})` : r.name;
+          resSel.appendChild(opt);
+        });
+
+        const locSel = document.getElementById("fieldLocation");
+        locSel.innerHTML = `<option value="">A escolher pelos participantes (não definido)</option>`;
+        const novos = (state.locations || []).filter((l) => l.category === "novo");
+        const trabalhados = (state.locations || []).filter((l) => l.category !== "novo");
+        if (novos.length) {
+          const og = document.createElement("optgroup");
+          og.label = "Locais Novos";
+          novos.forEach((l) => {
+            const opt = document.createElement("option");
+            opt.value = l.id;
+            opt.textContent = `${l.name} — ${l.address}`;
+            og.appendChild(opt);
+          });
+          locSel.appendChild(og);
+        }
+        if (trabalhados.length) {
+          const og = document.createElement("optgroup");
+          og.label = "Locais Já Trabalhados";
+          trabalhados.forEach((l) => {
+            const opt = document.createElement("option");
+            opt.value = l.id;
+            opt.textContent = `${l.name} — ${l.address}`;
+            og.appendChild(opt);
+          });
+          locSel.appendChild(og);
+        }
+      }
+
+      function renderModalPeopleQuickPick() {
+        const wrap = document.getElementById("modalPeopleQuickPick");
+        const currentVal = document.getElementById("fieldPeople").value.trim();
+        const currentTokens = splitPeopleTokens(currentVal).map(normalizeText);
+        const names = getAllPeopleNames();
+        wrap.innerHTML = "";
+
+        names.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected = currentTokens.includes(normalizeText(name));
+          btn.className = `pick-pill ${isSelected ? "selected" : ""}`;
+          btn.textContent = (isSelected ? "✓ " : "+ ") + name;
+          btn.addEventListener("click", () => {
+            const input = document.getElementById("fieldPeople");
+            const tokens = splitPeopleTokens(input.value);
+            const normName = normalizeText(name);
+            const idx = tokens.findIndex((t) => normalizeText(t) === normName);
+            if (idx >= 0) {
+              tokens.splice(idx, 1);
+            } else {
+              tokens.push(name);
+            }
+            if (tokens.length === 0) input.value = "";
+            else if (tokens.length === 1) input.value = tokens[0];
+            else if (tokens.length === 2) input.value = `${tokens[0]} e ${tokens[1]}`;
+            else input.value = `${tokens.slice(0, -1).join(", ")} e ${tokens[tokens.length - 1]}`;
+            renderModalPeopleQuickPick();
+            validateModalLive();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function defaultTimesForPeriod(period) {
+        if (period === "Manhã") return { start: "08:00", end: "10:00" };
+        if (period === "Tarde") return { start: "14:00", end: "16:00" };
+        return { start: "19:00", end: "21:00" };
+      }
+
+      function openBookingModal(opts = {}) {
+        populateBookingSelects();
+        const b = opts.booking;
+        document.getElementById("editBookingId").value = b ? b.id : "";
+        document.getElementById("bookingModalTitle").textContent = b ? "Editar Horário" : "Novo Agendamento";
+        document.getElementById("btnDeleteBooking").style.display = b ? "inline-flex" : "none";
+        document.getElementById("btnDuplicateBooking").style.display = b ? "inline-flex" : "none";
+
+        const day = b ? b.day : opts.day || getActiveDays()[0].key;
+        const period = b ? b.period : opts.period || "Manhã";
+        const resourceId = b ? b.resourceId : opts.resourceId || state.resources[0].id;
+        const defTimes = defaultTimesForPeriod(period);
+
+        document.getElementById("fieldDay").value = day;
+        document.getElementById("fieldPeriod").value = period;
+        document.getElementById("fieldResource").value = resourceId;
+        document.getElementById("fieldStart").value = b ? b.start : defTimes.start;
+        document.getElementById("fieldEnd").value = b ? b.end : defTimes.end;
+        document.getElementById("fieldPeople").value = b ? b.people : "";
+        document.getElementById("fieldLocation").value = b && b.locationId ? b.locationId : "";
+        document.getElementById("fieldNeedsSub").checked = b ? !!b.needsSub : false;
+        document.getElementById("fieldNote").value = b ? b.note || "" : "";
+
+        renderModalPeopleQuickPick();
+        validateModalLive();
+        openModal("bookingModal");
+        setTimeout(() => document.getElementById("fieldPeople").focus(), 50);
+      }
+
+      function validateModalLive() {
+        const id = document.getElementById("editBookingId").value;
+        const day = document.getElementById("fieldDay").value;
+        const resourceId = document.getElementById("fieldResource").value;
+        const start = document.getElementById("fieldStart").value;
+        const end = document.getElementById("fieldEnd").value;
+        const people = document.getElementById("fieldPeople").value;
+        const locationId = document.getElementById("fieldLocation").value;
+
+        const errBox = document.getElementById("modalConflictError");
+        const warnBox = document.getElementById("modalConflictWarn");
+        errBox.classList.remove("show");
+        warnBox.classList.remove("show");
+
+        if (!start || !end) return true;
+        const sMin = toMinutes(start);
+        const eMin = toMinutes(end);
+
+        if (eMin <= sMin) {
+          errBox.textContent = "O horário de término precisa ser depois do horário de início.";
+          errBox.classList.add("show");
+          return false;
+        }
+
+        const sameDay = getActiveBookings().filter((x) => x.day === day && x.id !== id);
+        const resClashes = sameDay.filter(
+          (x) => x.resourceId === resourceId && toMinutes(x.start) < eMin && sMin < toMinutes(x.end)
+        );
+        if (resClashes.length > 0) {
+          const txt = resClashes.map((c) => `${formatDisplayTime(c.start)}-${formatDisplayTime(c.end)} (${c.people})`).join(", ");
+          warnBox.textContent = `⚠️ Atenção: este horário se cruza no mesmo carrinho com: ${txt}.`;
+          warnBox.classList.add("show");
+        } else {
+          const warnings = [];
+          if (people.trim()) {
+            const myTokens = splitPeopleTokens(people).map(normalizeText);
+            const personClashes = sameDay.filter((x) => {
+              if (!(toMinutes(x.start) < eMin && sMin < toMinutes(x.end))) return false;
+              const otherTokens = splitPeopleTokens(x.people).map(normalizeText);
+              return myTokens.some((t) => otherTokens.includes(t));
+            });
+            if (personClashes.length > 0) {
+              const c = personClashes[0];
+              const res = state.resources.find((r) => r.id === c.resourceId);
+              warnings.push(`Essa pessoa já está marcada em ${res ? res.name : "outro local"} das ${formatDisplayTime(c.start)} às ${formatDisplayTime(c.end)}.`);
+            }
+          }
+          if (locationId) {
+            const locClashes = sameDay.filter(
+              (x) => x.locationId === locationId && toMinutes(x.start) < eMin && sMin < toMinutes(x.end)
+            );
+            if (locClashes.length > 0) {
+              const c = locClashes[0];
+              const res = state.resources.find((r) => r.id === c.resourceId);
+              warnings.push(`Outro carrinho (${res ? res.name : ""}) já marcou este mesmo local das ${formatDisplayTime(c.start)} às ${formatDisplayTime(c.end)}.`);
+            }
+          }
+          if (warnings.length > 0) {
+            warnBox.textContent = "⚠️ Aviso: " + warnings.join(" ");
+            warnBox.classList.add("show");
+          }
+        }
+        return true;
+      }
+
+      function saveBookingFromModal(asCopy = false) {
+        if (!validateModalLive()) return;
+
+        const id = asCopy ? "" : document.getElementById("editBookingId").value;
+        const payload = {
+          id: id || "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          day: document.getElementById("fieldDay").value,
+          period: document.getElementById("fieldPeriod").value,
+          resourceId: document.getElementById("fieldResource").value,
+          start: document.getElementById("fieldStart").value,
+          end: document.getElementById("fieldEnd").value,
+          people: document.getElementById("fieldPeople").value.trim(),
+          locationId: document.getElementById("fieldLocation").value || "",
+          needsSub: document.getElementById("fieldNeedsSub").checked,
+          note: document.getElementById("fieldNote").value.trim()
+        };
+
+        if (!payload.people) {
+          document.getElementById("fieldPeople").focus();
+          return;
+        }
+
+        pushUndo();
+        const list = getActiveBookings();
+        if (id) {
+          const idx = list.findIndex((b) => b.id === id);
+          if (idx >= 0) list[idx] = payload;
+        } else {
+          list.push(payload);
+        }
+        setActiveBookings(list);
+        saveState();
+        closeModal("bookingModal");
+        renderAll();
+        showToast(asCopy ? "Horário duplicado!" : id ? "Horário atualizado!" : "Horário agendado!");
+      }
+
+      function deleteBooking(id) {
+        pushUndo();
+        setActiveBookings(getActiveBookings().filter((b) => b.id !== id));
+        saveState();
+        renderAll();
+        showToast("Horário removido (espaço ficou Livre).");
+      }
+
+      // Locations Modal Events
+      document.getElementById("btnLocations").addEventListener("click", () => {
+        renderLocationsModal();
+        openModal("locationsModal");
+      });
+
+      document.getElementById("locSearchInput").addEventListener("input", renderLocationsModal);
+
+      document.getElementById("btnAddLocation").addEventListener("click", () => {
+        const nameEl = document.getElementById("newLocName");
+        const addrEl = document.getElementById("newLocAddress");
+        const catEl = document.getElementById("newLocCategory");
+        const name = nameEl.value.trim();
+        if (!name) {
+          nameEl.focus();
+          return;
+        }
+        pushUndo();
+        state.locations.push({
+          id: "loc_" + Date.now(),
+          name,
+          address: addrEl.value.trim(),
+          category: catEl.value
+        });
+        nameEl.value = "";
+        addrEl.value = "";
+        saveState();
+        renderLocationsModal();
+        renderAll();
+        showToast(`Local "${name}" adicionado!`);
+      });
+
+      document.getElementById("btnCopyLocationsWa").addEventListener("click", async () => {
+        const txt = generateWhatsAppText("locations");
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("Lista de locais copiada para o WhatsApp!");
+        } catch {
+          waMode = "locations";
+          closeModal("locationsModal");
+          document.getElementById("waTextOutput").value = txt;
+          openModal("whatsappModal");
+        }
+      });
+
+      document.getElementById("btnExportLocationsPng").addEventListener("click", () => {
+        closeModal("locationsModal");
+        document.getElementById("exportFormatSelect").value = "locations-card";
+        document.getElementById("exportPaletteSelect").value = state.exportPalette || "classic";
+        document.getElementById("exportMergeSelect").value = state.exportMerge || "merged";
+        document.getElementById("exportBookingLocSelect").value = state.exportShowBookingLoc || "show";
+        document.getElementById("exportTitleInput").value = state.exportTitle || "";
+        document.getElementById("exportDatesSelect").value = state.exportDates || "none";
+        document.getElementById("exportMondayDate").value = state.exportMondayDate || getDefaultMondayISO();
+        document.getElementById("exportFooterCheck").value = state.exportFooter || "date";
+        refreshExportPreview();
+        openModal("exportModal");
+      });
+
+      // People Summary Modal
+      function renderPeopleSummaryModal() {
+        const bookings = getActiveBookings();
+        const stats = new Map();
+
+        bookings.forEach((b) => {
+          const mins = Math.max(0, toMinutes(b.end) - toMinutes(b.start));
+          const res = state.resources.find((r) => r.id === b.resourceId);
+          splitPeopleTokens(b.people).forEach((rawName) => {
+            const key = normalizeText(rawName);
+            if (!key) return;
+            if (!stats.has(key)) {
+              stats.set(key, { name: rawName, shifts: 0, minutes: 0, details: [] });
+            }
+            const entry = stats.get(key);
+            entry.shifts += 1;
+            entry.minutes += mins;
+            entry.details.push(`${b.day.slice(0, 3)} ${formatDisplayTime(b.start)} (${res ? res.name : ""})`);
+          });
+        });
+
+        const tbody = document.getElementById("peopleSummaryBody");
+        tbody.innerHTML = "";
+
+        const sorted = Array.from(stats.values()).sort((a, b) => b.shifts - a.shifts || a.name.localeCompare(b.name, "pt-BR"));
+        if (sorted.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;">Nenhum participante escalado ainda.</td></tr>`;
+          return;
+        }
+
+        sorted.forEach((p) => {
+          const hrs = (p.minutes / 60).toFixed(1).replace(".0", "");
+          const tr = document.createElement("tr");
+
+          const nameTd = document.createElement("td");
+          const filterBtn = document.createElement("button");
+          filterBtn.className = "btn btn-sm";
+          filterBtn.textContent = p.name;
+          filterBtn.title = "Filtrar na tabela";
+          filterBtn.addEventListener("click", () => {
+            filters.search = p.name;
+            document.getElementById("searchInput").value = p.name;
+            document.getElementById("clearSearch").style.display = "block";
+            closeModal("peopleModal");
+            renderAll();
+          });
+          nameTd.appendChild(filterBtn);
+
+          const shiftsTd = document.createElement("td");
+          shiftsTd.innerHTML = `<strong>${p.shifts}</strong>`;
+
+          const hoursTd = document.createElement("td");
+          hoursTd.textContent = `${hrs}h`;
+
+          const detTd = document.createElement("td");
+          detTd.style.fontSize = "0.79rem";
+          detTd.style.color = "#475569";
+          detTd.textContent = p.details.join(" · ");
+
+          const actTd = document.createElement("td");
+          const renBtn = document.createElement("button");
+          renBtn.className = "btn btn-sm";
+          renBtn.textContent = "✏️ Padronizar";
+          renBtn.addEventListener("click", () => {
+            const novo = prompt(`Padronizar o nome "${p.name}" em toda a escala para:`, p.name);
+            if (!novo || !novo.trim() || novo.trim() === p.name) return;
+            const targetNorm = normalizeText(p.name);
+            const cleanNew = novo.trim();
+            pushUndo();
+            ["fixed", "current"].forEach((mode) => {
+              state.schedules[mode].forEach((b) => {
+                const tokens = splitPeopleTokens(b.people);
+                let changed = false;
+                const updated = tokens.map((t) => {
+                  if (normalizeText(t) === targetNorm) {
+                    changed = true;
+                    return cleanNew;
+                  }
+                  return t;
+                });
+                if (changed) {
+                  if (updated.length === 1) b.people = updated[0];
+                  else if (updated.length === 2) b.people = `${updated[0]} e ${updated[1]}`;
+                  else b.people = `${updated.slice(0, -1).join(", ")} e ${updated[updated.length - 1]}`;
+                }
+              });
+            });
+            saveState();
+            renderPeopleSummaryModal();
+            renderAll();
+            showToast(`Nome atualizado para "${cleanNew}"!`);
+          });
+          actTd.appendChild(renBtn);
+
+          tr.appendChild(nameTd);
+          tr.appendChild(shiftsTd);
+          tr.appendChild(hoursTd);
+          tr.appendChild(detTd);
+          tr.appendChild(actTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // PNG Export Engine (Table + Mobile Vertical Cards)
+      function wrapTextLines(ctx, text, maxWidth) {
+        const words = String(text || "").split(/\s+/);
+        const lines = [];
+        let current = "";
+        words.forEach((w) => {
+          const test = current ? `${current} ${w}` : w;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = w;
+          }
+        });
+        if (current) lines.push(current);
+        return lines.length ? lines : [""];
+      }
+
+      function getDateLabelForDay(dayObj, mondayISO) {
+        if (!mondayISO) return "";
+        const [y, m, d] = mondayISO.split("-").map(Number);
+        if (!y || !m || !d) return "";
+        const dt = new Date(y, m - 1, d + dayObj.offset);
+        return `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      function buildExportCanvas() {
+        const format = document.getElementById("exportFormatSelect").value;
+        const palette = document.getElementById("exportPaletteSelect").value;
+        const mergeMode = document.getElementById("exportMergeSelect").value;
+        const showBookingLoc = document.getElementById("exportBookingLocSelect").value === "show";
+        const titleText = (document.getElementById("exportTitleInput").value || "").trim();
+        const showDates = document.getElementById("exportDatesSelect").value === "show";
+        const mondayISO = document.getElementById("exportMondayDate").value;
+        const footerMode = document.getElementById("exportFooterCheck").value;
+
+        state.exportFormat = format;
+        state.exportPalette = palette;
+        state.exportMerge = mergeMode;
+        state.exportShowBookingLoc = showBookingLoc ? "show" : "hide";
+        state.exportTitle = titleText;
+        state.exportDates = showDates ? "show" : "none";
+        state.exportMondayDate = mondayISO;
+        state.exportFooter = footerMode;
+        saveState();
+
+        if (format === "locations-card") {
+          return buildLocationsCardCanvas({ titleText, footerMode });
+        }
+        if (format === "free-card" || format === "attention-card") {
+          return buildMobileCardCanvas(format, { titleText, showDates, mondayISO, footerMode });
+        }
+        return buildWeeklyTableCanvas({ palette, mergeMode, showBookingLoc, titleText, showDates, mondayISO, footerMode });
+      }
+
+      function buildWeeklyTableCanvas(opts) {
+        const bookings = getActiveBookings();
+        const days = getActiveDays();
+        const resources = state.resources;
+        const scale = 2;
+        const isMerged = opts.mergeMode === "merged";
+        const isSoft = opts.palette === "soft";
+
+        const padX = 16;
+        const padTop = opts.titleText ? 50 : 16;
+        const padBottom = opts.footerMode === "date" ? 34 : 16;
+
+        const colDayW = 116;
+        const colPeriodW = 92;
+        const colResW = Math.max(225, Math.min(285, Math.floor(780 / Math.max(1, resources.length))));
+        const tableW = colDayW + colPeriodW + colResW * resources.length;
+        const canvasW = tableW + padX * 2;
+
+        const measureCanvas = document.createElement("canvas");
+        const mCtx = measureCanvas.getContext("2d");
+        mCtx.font = "14px 'Segoe UI', Arial, sans-serif";
+
+        const headerH = 40;
+        const baseRowH = 33;
+        const lineH = 19;
+
+        const rowsMeta = [];
+        days.forEach((dayObj) => {
+          PERIODS.forEach((period, pIdx) => {
+            let maxLines = 1;
+            const cellContents = resources.map((res) => {
+              const list = bookings
+                .filter((b) => b.day === dayObj.key && b.period === period && b.resourceId === res.id)
+                .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+              if (list.length === 0) return { isFree: true, needsSub: false, lines: ["Livre"] };
+              const allLines = [];
+              let anySub = false;
+              list.forEach((b) => {
+                if (b.needsSub) anySub = true;
+                const wrapped = wrapTextLines(mCtx, formatBookingLine(b, opts.showBookingLoc), colResW - 18);
+                allLines.push(...wrapped);
+              });
+              if (allLines.length > maxLines) maxLines = allLines.length;
+              return { isFree: false, needsSub: anySub, lines: allLines };
+            });
+
+            const rowH = Math.max(baseRowH, maxLines * lineH + 14);
+            rowsMeta.push({ dayObj, period, pIdx, cellContents, rowH });
+          });
+        });
+
+        const totalTableH = headerH + rowsMeta.reduce((acc, r) => acc + r.rowH, 0);
+        const canvasH = padTop + totalTableH + padBottom;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = canvasW * scale;
+        canvas.height = canvasH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        if (opts.titleText) {
+          ctx.fillStyle = "#1b365d";
+          ctx.font = "bold 18px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(opts.titleText, canvasW / 2, 26, canvasW - padX * 2);
+        }
+
+        // Header
+        let y = padTop;
+        let x = padX;
+        const headers = [
+          { label: "Dia", w: colDayW },
+          { label: "Período", w: colPeriodW },
+          ...resources.map((r) => ({ label: r.name, sub: r.location, w: colResW }))
+        ];
+
+        headers.forEach((h) => {
+          ctx.fillStyle = "#1b365d";
+          ctx.fillRect(x, y, h.w, headerH);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (h.sub) {
+            ctx.font = "bold 13.5px 'Segoe UI', Arial, sans-serif";
+            ctx.fillText(h.label, x + h.w / 2, y + 14, h.w - 10);
+            ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText(h.sub, x + h.w / 2, y + 29, h.w - 10);
+          } else {
+            ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
+            ctx.fillText(h.label, x + h.w / 2, y + headerH / 2, h.w - 10);
+          }
+          x += h.w;
+        });
+
+        y += headerH;
+
+        // Draw rows
+        const dayBlocks = [];
+        let curDayBlock = null;
+
+        rowsMeta.forEach((row) => {
+          const h = row.rowH;
+          if (row.pIdx === 0) {
+            curDayBlock = { dayObj: row.dayObj, startY: y, height: 0 };
+            dayBlocks.push(curDayBlock);
+          }
+          curDayBlock.height += h;
+
+          // Period cell
+          x = padX + colDayW;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(x, y, colPeriodW, h);
+          ctx.fillStyle = "#111827";
+          ctx.font = "14px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(row.period, x + colPeriodW / 2, y + h / 2);
+          x += colPeriodW;
+
+          // Resource cells
+          row.cellContents.forEach((cell) => {
+            ctx.fillStyle = cell.isFree ? (isSoft ? "#e2f3dc" : "#d9ead3") : cell.needsSub ? "#fff7ed" : "#ffffff";
+            ctx.fillRect(x, y, colResW, h);
+
+            ctx.fillStyle = cell.needsSub ? "#9a3412" : "#111827";
+            ctx.font = cell.needsSub ? "bold 13.5px 'Segoe UI', Arial, sans-serif" : "14px 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            const blockH = cell.lines.length * lineH;
+            let textY = y + (h - blockH) / 2 + lineH / 2;
+            cell.lines.forEach((line) => {
+              ctx.fillText(line, x + colResW / 2, textY);
+              textY += lineH;
+            });
+
+            x += colResW;
+          });
+
+          y += h;
+        });
+
+        // Draw Day cells (merged or repeated)
+        if (isMerged) {
+          dayBlocks.forEach((blk) => {
+            const bg = isSoft ? blk.dayObj.softBg : blk.dayObj.bg;
+            const fg = isSoft ? blk.dayObj.softText : blk.dayObj.text;
+            ctx.fillStyle = bg;
+            ctx.fillRect(padX, blk.startY, colDayW, blk.height);
+
+            ctx.fillStyle = fg;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const dateTxt = opts.showDates ? getDateLabelForDay(blk.dayObj, opts.mondayISO) : "";
+            if (dateTxt) {
+              ctx.font = "bold 15px 'Segoe UI', Arial, sans-serif";
+              ctx.fillText(blk.dayObj.key, padX + colDayW / 2, blk.startY + blk.height / 2 - 9);
+              ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
+              ctx.fillText(dateTxt, padX + colDayW / 2, blk.startY + blk.height / 2 + 10);
+            } else {
+              ctx.font = "bold 15px 'Segoe UI', Arial, sans-serif";
+              ctx.fillText(blk.dayObj.key, padX + colDayW / 2, blk.startY + blk.height / 2);
+            }
+          });
+        } else {
+          let ry = padTop + headerH;
+          rowsMeta.forEach((row) => {
+            const bg = isSoft ? row.dayObj.softBg : row.dayObj.bg;
+            const fg = isSoft ? row.dayObj.softText : row.dayObj.text;
+            ctx.fillStyle = bg;
+            ctx.fillRect(padX, ry, colDayW, row.rowH);
+            ctx.fillStyle = fg;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const dateTxt = opts.showDates ? getDateLabelForDay(row.dayObj, opts.mondayISO) : "";
+            ctx.font = "bold 14px 'Segoe UI', Arial, sans-serif";
+            ctx.fillText(dateTxt ? `${row.dayObj.key} ${dateTxt}` : row.dayObj.key, padX + colDayW / 2, ry + row.rowH / 2, colDayW - 8);
+            ry += row.rowH;
+          });
+        }
+
+        // Crisp grid lines
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        let gridY = padTop;
+        ctx.moveTo(padX, gridY + 0.5);
+        ctx.lineTo(padX + tableW, gridY + 0.5);
+        gridY += headerH;
+
+        rowsMeta.forEach((row, idx) => {
+          const isDayBoundary = row.pIdx === 0;
+          if (!isMerged || isDayBoundary) {
+            ctx.moveTo(padX, gridY + 0.5);
+            ctx.lineTo(padX + tableW, gridY + 0.5);
+          } else {
+            ctx.moveTo(padX + colDayW, gridY + 0.5);
+            ctx.lineTo(padX + tableW, gridY + 0.5);
+          }
+          gridY += row.rowH;
+          if (idx === rowsMeta.length - 1) {
+            ctx.moveTo(padX, gridY - 0.5);
+            ctx.lineTo(padX + tableW, gridY - 0.5);
+          }
+        });
+
+        let gridX = padX;
+        headers.forEach((h) => {
+          ctx.moveTo(gridX + 0.5, padTop);
+          ctx.lineTo(gridX + 0.5, padTop + totalTableH);
+          gridX += h.w;
+        });
+        ctx.moveTo(padX + tableW - 0.5, padTop);
+        ctx.lineTo(padX + tableW - 0.5, padTop + totalTableH);
+        ctx.stroke();
+
+        // Strong horizontal day separators
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        dayBlocks.forEach((blk) => {
+          ctx.moveTo(padX, blk.startY);
+          ctx.lineTo(padX + tableW, blk.startY);
+        });
+        ctx.stroke();
+
+        if (opts.footerMode === "date") {
+          const now = new Date();
+          const formatted = now.toLocaleDateString("pt-BR") + " às " + now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          ctx.fillStyle = "#64748b";
+          ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`Atualizado em ${formatted}`, canvasW - padX, y + 18);
+        }
+
+        return canvas;
+      }
+
+      function buildMobileCardCanvas(mode, opts) {
+        const bookings = getActiveBookings();
+        const days = getActiveDays();
+        const scale = 2;
+        const cardW = 540;
+        const pad = 22;
+
+        const sections = [];
+        days.forEach((d) => {
+          const dateTxt = opts.showDates ? ` (${getDateLabelForDay(d, opts.mondayISO)})` : "";
+          const items = [];
+
+          if (mode === "free-card") {
+            PERIODS.forEach((p) => {
+              const freeRes = state.resources
+                .filter((r) => !bookings.some((b) => b.day === d.key && b.period === p && b.resourceId === r.id))
+                .map((r) => r.name);
+              if (freeRes.length > 0) {
+                items.push(`${p}: ${freeRes.join(" • ")}`);
+              }
+            });
+          } else {
+            const list = bookings
+              .filter((b) => b.day === d.key && (b.needsSub || splitPeopleTokens(b.people).length === 1))
+              .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+            list.forEach((b) => {
+              const res = state.resources.find((r) => r.id === b.resourceId);
+              const tag = b.needsSub ? "Precisa substituto" : "Só 1 pessoa (vaga p/ dupla)";
+              items.push(`${res ? res.name : ""} • ${formatDisplayTime(b.start)}–${formatDisplayTime(b.end)} (${b.people}) — ${tag}`);
+            });
+          }
+
+          if (items.length > 0) sections.push({ dayObj: d, title: `${d.key}${dateTxt}`, items });
+        });
+
+        const headerTitle = opts.titleText || (mode === "free-card" ? "HORÁRIOS LIVRES DA SEMANA" : "TURNOS PRECISANDO DE DUPLA / SUBSTITUTO");
+        const headerColor = mode === "free-card" ? "#166534" : "#9a3412";
+        const headerBg = mode === "free-card" ? "#dcfce7" : "#ffedd5";
+
+        const measure = document.createElement("canvas").getContext("2d");
+        measure.font = "15px 'Segoe UI', Arial, sans-serif";
+
+        let totalH = 92;
+        const wrappedSections = sections.map((sec) => {
+          const lines = [];
+          sec.items.forEach((it) => {
+            lines.push(...wrapTextLines(measure, "• " + it, cardW - pad * 2 - 24));
+          });
+          const boxH = 38 + lines.length * 22 + 12;
+          totalH += boxH + 12;
+          return { ...sec, lines, boxH };
+        });
+
+        if (wrappedSections.length === 0) totalH += 80;
+        if (opts.footerMode === "date") totalH += 28;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = cardW * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, cardW, totalH);
+
+        // Top banner
+        ctx.fillStyle = headerBg;
+        ctx.fillRect(0, 0, cardW, 74);
+        ctx.fillStyle = headerColor;
+        ctx.font = "bold 19px 'Segoe UI', Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(headerTitle, cardW / 2, 37, cardW - 32);
+
+        let y = 90;
+        if (wrappedSections.length === 0) {
+          ctx.fillStyle = "#475569";
+          ctx.font = "16px 'Segoe UI', Arial, sans-serif";
+          ctx.fillText("Nenhum item encontrado nesta categoria.", cardW / 2, y + 30);
+          y += 70;
+        } else {
+          wrappedSections.forEach((sec) => {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(pad, y, cardW - pad * 2, sec.boxH);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad + 0.5, y + 0.5, cardW - pad * 2 - 1, sec.boxH - 1);
+
+            // Day header strip
+            ctx.fillStyle = sec.dayObj.softBg;
+            ctx.fillRect(pad + 1, y + 1, cardW - pad * 2 - 2, 32);
+            ctx.fillStyle = sec.dayObj.softText;
+            ctx.font = "bold 15px 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(sec.title, pad + 12, y + 17);
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "15px 'Segoe UI', Arial, sans-serif";
+            let ly = y + 48;
+            sec.lines.forEach((line) => {
+              ctx.fillText(line, pad + 12, ly);
+              ly += 22;
+            });
+
+            y += sec.boxH + 12;
+          });
+        }
+
+        if (opts.footerMode === "date") {
+          const now = new Date();
+          const formatted = now.toLocaleDateString("pt-BR") + " às " + now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          ctx.fillStyle = "#64748b";
+          ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(`Atualizado em ${formatted}`, cardW - pad, totalH - 14);
+        }
+
+        return canvas;
+      }
+
+      function buildLocationsCardCanvas(opts) {
+        const scale = 2;
+        const canvasW = 760;
+        const padX = 24;
+        const colNameW = 390;
+        const colAddrW = canvasW - padX * 2 - colNameW;
+        const lineH = 19;
+
+        const novos = (state.locations || []).filter((l) => l.category === "novo");
+        const trabalhados = (state.locations || []).filter((l) => l.category !== "novo");
+
+        const mCtx = document.createElement("canvas").getContext("2d");
+        mCtx.font = "13.5px 'Segoe UI', Arial, sans-serif";
+
+        function prepRows(list) {
+          return list.map((loc) => {
+            const nameLines = wrapTextLines(mCtx, loc.name, colNameW - 16);
+            const addrLines = wrapTextLines(mCtx, loc.address || "-", colAddrW - 16);
+            const rowH = Math.max(30, Math.max(nameLines.length, addrLines.length) * lineH + 10);
+            return { nameLines, addrLines, rowH };
+          });
+        }
+
+        const novoRows = prepRows(novos);
+        const trabRows = prepRows(trabalhados);
+
+        let totalH = opts.titleText ? 54 : 20;
+        const headerBarH = 34;
+        const tblHeadH = 32;
+
+        if (novoRows.length) totalH += headerBarH + tblHeadH + novoRows.reduce((a, r) => a + r.rowH, 0) + 22;
+        if (trabRows.length) totalH += headerBarH + tblHeadH + trabRows.reduce((a, r) => a + r.rowH, 0) + 18;
+        if (!novoRows.length && !trabRows.length) totalH += 80;
+        if (opts.footerMode === "date") totalH += 26;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = canvasW * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvasW, totalH);
+
+        let y = 18;
+        if (opts.titleText) {
+          ctx.fillStyle = "#1b365d";
+          ctx.font = "bold 18px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(opts.titleText, canvasW / 2, 28, canvasW - padX * 2);
+          y = 54;
+        }
+
+        function drawSection(title, rows) {
+          if (!rows.length) return;
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 16px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(title, padX, y + 12);
+          y += headerBarH;
+
+          // Table header
+          ctx.fillStyle = "#1b365d";
+          ctx.fillRect(padX, y, colNameW + colAddrW, tblHeadH);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 13.5px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Local", padX + colNameW / 2, y + tblHeadH / 2);
+          ctx.fillText("Endereço", padX + colNameW + colAddrW / 2, y + tblHeadH / 2);
+
+          const tblStartY = y;
+          y += tblHeadH;
+
+          rows.forEach((r, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+            ctx.fillRect(padX, y, colNameW + colAddrW, r.rowH);
+            ctx.fillStyle = "#111827";
+            ctx.font = "13.5px 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "left";
+
+            let ny = y + (r.rowH - r.nameLines.length * lineH) / 2 + lineH / 2;
+            r.nameLines.forEach((ln) => {
+              ctx.fillText(ln, padX + 8, ny);
+              ny += lineH;
+            });
+
+            let ay = y + (r.rowH - r.addrLines.length * lineH) / 2 + lineH / 2;
+            r.addrLines.forEach((ln) => {
+              ctx.fillText(ln, padX + colNameW + 8, ay);
+              ay += lineH;
+            });
+
+            y += r.rowH;
+          });
+
+          // Borders
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          let gy = tblStartY;
+          ctx.moveTo(padX, gy + 0.5);
+          ctx.lineTo(padX + colNameW + colAddrW, gy + 0.5);
+          gy += tblHeadH;
+          ctx.moveTo(padX, gy + 0.5);
+          ctx.lineTo(padX + colNameW + colAddrW, gy + 0.5);
+          rows.forEach((r, idx) => {
+            gy += r.rowH;
+            const ly = idx === rows.length - 1 ? gy - 0.5 : gy + 0.5;
+            ctx.moveTo(padX, ly);
+            ctx.lineTo(padX + colNameW + colAddrW, ly);
+          });
+          ctx.moveTo(padX + 0.5, tblStartY);
+          ctx.lineTo(padX + 0.5, y);
+          ctx.moveTo(padX + colNameW + 0.5, tblStartY);
+          ctx.lineTo(padX + colNameW + 0.5, y);
+          ctx.moveTo(padX + colNameW + colAddrW - 0.5, tblStartY);
+          ctx.lineTo(padX + colNameW + colAddrW - 0.5, y);
+          ctx.stroke();
+
+          y += 20;
+        }
+
+        drawSection("LOCAIS NOVOS", novoRows);
+        drawSection("LOCAIS JÁ TRABALHADOS", trabRows);
+
+        if (opts.footerMode === "date") {
+          const now = new Date();
+          const formatted = now.toLocaleDateString("pt-BR") + " às " + now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          ctx.fillStyle = "#64748b";
+          ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`Atualizado em ${formatted}`, canvasW - padX, totalH - 14);
+        }
+
+        return canvas;
+      }
+
+      function refreshExportPreview() {
+        const format = document.getElementById("exportFormatSelect").value;
+        const showDates = document.getElementById("exportDatesSelect").value === "show";
+        const isTable = format === "table";
+        const isLocCard = format === "locations-card";
+        document.getElementById("exportPaletteGroup").style.display = isTable ? "flex" : "none";
+        document.getElementById("exportMergeGroup").style.display = isTable ? "flex" : "none";
+        document.getElementById("exportBookingLocGroup").style.display = isTable ? "flex" : "none";
+        document.getElementById("exportDatesSelect").parentElement.style.display = isLocCard ? "none" : "flex";
+        document.getElementById("exportMondayGroup").style.display = !isLocCard && showDates ? "flex" : "none";
+
+        const canvas = buildExportCanvas();
+        document.getElementById("exportPreviewImg").src = canvas.toDataURL("image/png");
+      }
+
+      // WhatsApp Text Formatter
+      function generateWhatsAppText(mode) {
+        const bookings = getActiveBookings();
+        const days = getActiveDays();
+        const { dayKey: todayKey } = getCurrentDayAndMinutes();
+        const lines = [];
+
+        if (mode === "full") {
+          lines.push("📋 *ESCALA DE CARRINHOS E DISPLAY*");
+          lines.push("");
+          days.forEach((d) => {
+            const dayBookings = bookings
+              .filter((b) => b.day === d.key)
+              .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+            lines.push(`*${d.key.toUpperCase()}*`);
+            if (dayBookings.length === 0) {
+              lines.push("  • Todos os horários livres");
+            } else {
+              PERIODS.forEach((p) => {
+                dayBookings
+                  .filter((b) => b.period === p)
+                  .forEach((b) => {
+                    const res = state.resources.find((r) => r.id === b.resourceId);
+                    const loc = b.locationId ? getLocationById(b.locationId) : null;
+                    const locTxt = loc ? ` — 📍 ${loc.name}` : "";
+                    const subTag = b.needsSub ? " 🆘 _(precisa substituto)_" : "";
+                    lines.push(`  • _${p}_ (${res ? res.name : ""}): ${formatDisplayTime(b.start)}–${formatDisplayTime(b.end)} — *${b.people}*${locTxt}${subTag}`);
+                  });
+              });
+            }
+            lines.push("");
+          });
+        } else if (mode === "free") {
+          lines.push("🟢 *HORÁRIOS LIVRES DA SEMANA*");
+          lines.push("");
+          days.forEach((d) => {
+            const freeItems = [];
+            PERIODS.forEach((p) => {
+              const freeRes = state.resources
+                .filter((r) => !bookings.some((b) => b.day === d.key && b.period === p && b.resourceId === r.id))
+                .map((r) => r.name);
+              if (freeRes.length > 0) freeItems.push(`  • ${p}: ${freeRes.join(", ")}`);
+            });
+            if (freeItems.length > 0) {
+              lines.push(`*${d.key}*`);
+              lines.push(...freeItems);
+              lines.push("");
+            }
+          });
+        } else if (mode === "today") {
+          lines.push(`📌 *ESCALA DE HOJE (${todayKey.toUpperCase()})*`);
+          lines.push("");
+          PERIODS.forEach((p) => {
+            lines.push(`*${p}:*`);
+            state.resources.forEach((r) => {
+              const items = bookings
+                .filter((b) => b.day === todayKey && b.period === p && b.resourceId === r.id)
+                .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+              if (items.length === 0) {
+                lines.push(`  • ${r.name}: Livre`);
+              } else {
+                items.forEach((b) => {
+                  const loc = b.locationId ? getLocationById(b.locationId) : null;
+                  const locTxt = loc ? ` — 📍 ${loc.name}` : "";
+                  lines.push(`  • ${r.name}: ${formatDisplayTime(b.start)}–${formatDisplayTime(b.end)} (${b.people})${locTxt}`);
+                });
+              }
+            });
+            lines.push("");
+          });
+        } else if (mode === "subs") {
+          lines.push("🆘 *TURNOS PRECISANDO DE DUPLA OU SUBSTITUTO*");
+          lines.push("");
+          let count = 0;
+          days.forEach((d) => {
+            const items = bookings
+              .filter((b) => b.day === d.key && (b.needsSub || splitPeopleTokens(b.people).length === 1))
+              .sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+            if (items.length > 0) {
+              lines.push(`*${d.key}*`);
+              items.forEach((b) => {
+                count++;
+                const res = state.resources.find((r) => r.id === b.resourceId);
+                const motivo = b.needsSub ? "Precisa substituto" : "Só 1 pessoa (vaga p/ dupla)";
+                lines.push(`  • ${res ? res.name : ""}: ${formatDisplayTime(b.start)}–${formatDisplayTime(b.end)} — ${b.people} _(${motivo})_`);
+              });
+              lines.push("");
+            }
+          });
+          if (count === 0) lines.push("Nenhum turno precisando de dupla ou substituição no momento!");
+        } else if (mode === "locations") {
+          const novos = (state.locations || []).filter((l) => l.category === "novo");
+          const trab = (state.locations || []).filter((l) => l.category !== "novo");
+          lines.push("📍 *LOCAIS DISPONÍVEIS PARA O CARRINHO*");
+          lines.push("_(Escolha livre conforme preferência)_");
+          lines.push("");
+          if (novos.length) {
+            lines.push("*LOCAIS NOVOS:*");
+            novos.forEach((l) => lines.push(`  • *${l.name}* — ${l.address}`));
+            lines.push("");
+          }
+          if (trab.length) {
+            lines.push("*LOCAIS JÁ TRABALHADOS:*");
+            trab.forEach((l) => lines.push(`  • *${l.name}* — ${l.address}`));
+          }
+        }
+
+        return lines.join("\n").trim();
+      }
+
+      // Locations Catalog Modal
+      function renderLocationsModal() {
+        const q = normalizeText(document.getElementById("locSearchInput").value || "");
+        const all = state.locations || [];
+        const filtered = q
+          ? all.filter((l) => normalizeText(l.name).includes(q) || normalizeText(l.address).includes(q))
+          : all;
+
+        const container = document.getElementById("locationsCatalogContainer");
+        container.innerHTML = "";
+        document.getElementById("locCountFooter").textContent = `${all.length} local(is) cadastrado(s)`;
+
+        function buildGroup(title, items, category) {
+          const titleEl = document.createElement("div");
+          titleEl.className = "loc-section-title";
+          titleEl.textContent = `${title} (${items.length})`;
+          container.appendChild(titleEl);
+
+          if (!items.length) {
+            const p = document.createElement("p");
+            p.style.cssText = "font-size:0.82rem;color:#64748b;margin:4px 0 12px;";
+            p.textContent = "Nenhum local nesta categoria.";
+            container.appendChild(p);
+            return;
+          }
+
+          const tbl = document.createElement("table");
+          tbl.className = "loc-table";
+          tbl.innerHTML = `<thead><tr><th style="width:45%;">Local</th><th style="width:38%;">Endereço</th><th style="width:17%;">Ações</th></tr></thead>`;
+          const tbody = document.createElement("tbody");
+
+          items.forEach((loc) => {
+            const tr = document.createElement("tr");
+            const tdName = document.createElement("td");
+            tdName.innerHTML = `<strong>${escapeHtml(loc.name)}</strong>`;
+
+            const tdAddr = document.createElement("td");
+            tdAddr.textContent = loc.address || "-";
+
+            const tdAct = document.createElement("td");
+            tdAct.style.whiteSpace = "nowrap";
+
+            const moveBtn = document.createElement("button");
+            moveBtn.type = "button";
+            moveBtn.className = "icon-btn";
+            moveBtn.title = category === "novo" ? "Mover para Já Trabalhados" : "Mover para Locais Novos";
+            moveBtn.textContent = category === "novo" ? "📁" : "✨";
+            moveBtn.addEventListener("click", () => {
+              pushUndo();
+              loc.category = category === "novo" ? "trabalhado" : "novo";
+              saveState();
+              renderLocationsModal();
+              showToast(`Local movido para ${loc.category === "novo" ? "Locais Novos" : "Locais Já Trabalhados"}!`);
+            });
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "icon-btn";
+            editBtn.title = "Editar local/endereço";
+            editBtn.textContent = "✏️";
+            editBtn.addEventListener("click", () => {
+              const newName = prompt("Nome do local:", loc.name);
+              if (!newName || !newName.trim()) return;
+              const newAddr = prompt("Endereço:", loc.address || "");
+              if (newAddr === null) return;
+              pushUndo();
+              loc.name = newName.trim();
+              loc.address = newAddr.trim();
+              saveState();
+              renderLocationsModal();
+              renderAll();
+              showToast("Local atualizado!");
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "icon-btn delete";
+            delBtn.title = "Remover local";
+            delBtn.textContent = "🗑️";
+            delBtn.addEventListener("click", () => {
+              if (!confirm(`Remover "${loc.name}" da lista?`)) return;
+              pushUndo();
+              state.locations = state.locations.filter((x) => x.id !== loc.id);
+              ["fixed", "current"].forEach((m) => {
+                state.schedules[m].forEach((b) => {
+                  if (b.locationId === loc.id) b.locationId = "";
+                });
+              });
+              saveState();
+              renderLocationsModal();
+              renderAll();
+              showToast("Local removido.");
+            });
+
+            tdAct.appendChild(moveBtn);
+            tdAct.appendChild(editBtn);
+            tdAct.appendChild(delBtn);
+            tr.appendChild(tdName);
+            tr.appendChild(tdAddr);
+            tr.appendChild(tdAct);
+            tbody.appendChild(tr);
+          });
+
+          tbl.appendChild(tbody);
+          container.appendChild(tbl);
+        }
+
+        buildGroup("LOCAIS NOVOS", filtered.filter((l) => l.category === "novo"), "novo");
+        buildGroup("LOCAIS JÁ TRABALHADOS", filtered.filter((l) => l.category !== "novo"), "trabalhado");
+      }
+
+      // Settings Modal Logic
+      function renderSettingsModal() {
+        document.getElementById("toggleSunday").checked = !!state.includeSunday;
+        document.getElementById("toggleMergeTable").checked = !!state.mergeTableDays;
+
+        const list = document.getElementById("resourcesList");
+        list.innerHTML = "";
+
+        state.resources.forEach((res, idx) => {
+          const row = document.createElement("div");
+          row.className = "resource-row";
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.value = res.name;
+          nameInput.placeholder = "Nome do recurso";
+          nameInput.addEventListener("change", () => {
+            const val = nameInput.value.trim();
+            if (!val) {
+              nameInput.value = res.name;
+              return;
+            }
+            pushUndo();
+            res.name = val;
+            saveState();
+            renderAll();
+            showToast("Nome do recurso atualizado.");
+          });
+
+          const locInput = document.createElement("input");
+          locInput.type = "text";
+          locInput.value = res.location || "";
+          locInput.placeholder = "Local / Ponto de apoio";
+          locInput.addEventListener("change", () => {
+            pushUndo();
+            res.location = locInput.value.trim();
+            saveState();
+            renderAll();
+            showToast("Local atualizado.");
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-sm";
+          delBtn.textContent = "Remover";
+          delBtn.disabled = state.resources.length <= 1;
+          delBtn.addEventListener("click", () => {
+            const count =
+              state.schedules.fixed.filter((b) => b.resourceId === res.id).length +
+              state.schedules.current.filter((b) => b.resourceId === res.id).length;
+            if (count > 0 && !confirm(`"${res.name}" tem agendamentos vinculados. Remover mesmo assim?`)) return;
+            pushUndo();
+            state.resources.splice(idx, 1);
+            state.schedules.fixed = state.schedules.fixed.filter((b) => b.resourceId !== res.id);
+            state.schedules.current = state.schedules.current.filter((b) => b.resourceId !== res.id);
+            if (filters.resourceId === res.id) filters.resourceId = "all";
+            saveState();
+            renderSettingsModal();
+            renderAll();
+          });
+
+          row.appendChild(nameInput);
+          row.appendChild(locInput);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+      }
+
+      // Modal Helpers
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      // Events
+      document.getElementById("btnNewBooking").addEventListener("click", () => openBookingModal());
+      document.getElementById("btnUndo").addEventListener("click", undo);
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          e.preventDefault();
+          undo();
+        }
+      });
+
+      document.getElementById("scheduleModeTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-mode]");
+        if (!btn) return;
+        state.activeSchedule = btn.dataset.mode;
+        saveState();
+        renderAll();
+      });
+
+      ["fieldDay", "fieldPeriod", "fieldResource", "fieldStart", "fieldEnd", "fieldPeople", "fieldLocation"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          if (id === "fieldPeople") renderModalPeopleQuickPick();
+          validateModalLive();
+        });
+        document.getElementById(id).addEventListener("change", validateModalLive);
+      });
+
+      document.getElementById("fieldPeriod").addEventListener("change", () => {
+        if (!document.getElementById("editBookingId").value) {
+          const def = defaultTimesForPeriod(document.getElementById("fieldPeriod").value);
+          document.getElementById("fieldStart").value = def.start;
+          document.getElementById("fieldEnd").value = def.end;
+          validateModalLive();
+        }
+      });
+
+      document.getElementById("bookingForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveBookingFromModal(false);
+      });
+
+      document.getElementById("btnDuplicateBooking").addEventListener("click", () => {
+        saveBookingFromModal(true);
+      });
+
+      document.getElementById("btnDeleteBooking").addEventListener("click", () => {
+        const id = document.getElementById("editBookingId").value;
+        if (!id) return;
+        closeModal("bookingModal");
+        deleteBooking(id);
+      });
+
+      // Filters
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearch");
+      searchInput.addEventListener("input", () => {
+        filters.search = searchInput.value;
+        clearSearchBtn.style.display = filters.search ? "block" : "none";
+        renderAll();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        filters.search = "";
+        searchInput.value = "";
+        clearSearchBtn.style.display = "none";
+        renderAll();
+      });
+
+      document.getElementById("statusFilterChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        filters.status = btn.dataset.filter;
+        document.querySelectorAll("#statusFilterChips .chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        renderAll();
+      });
+
+      document.getElementById("resourceFilterChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-res]");
+        if (!btn) return;
+        filters.resourceId = btn.dataset.res;
+        renderAll();
+      });
+
+      // Locations Modal Events
+      document.getElementById("btnLocations").addEventListener("click", () => {
+        renderLocationsModal();
+        openModal("locationsModal");
+      });
+
+      document.getElementById("locSearchInput").addEventListener("input", renderLocationsModal);
+
+      document.getElementById("btnAddLocation").addEventListener("click", () => {
+        const nameEl = document.getElementById("newLocName");
+        const addrEl = document.getElementById("newLocAddress");
+        const catEl = document.getElementById("newLocCategory");
+        const name = nameEl.value.trim();
+        if (!name) {
+          nameEl.focus();
+          return;
+        }
+        pushUndo();
+        state.locations.push({
+          id: "loc_" + Date.now(),
+          name,
+          address: addrEl.value.trim(),
+          category: catEl.value
+        });
+        nameEl.value = "";
+        addrEl.value = "";
+        saveState();
+        renderLocationsModal();
+        renderAll();
+        showToast(`Local "${name}" adicionado!`);
+      });
+
+      document.getElementById("btnCopyLocationsWa").addEventListener("click", async () => {
+        const txt = generateWhatsAppText("locations");
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("Lista de locais copiada para o WhatsApp!");
+        } catch {
+          waMode = "locations";
+          closeModal("locationsModal");
+          document.getElementById("waTextOutput").value = txt;
+          openModal("whatsappModal");
+        }
+      });
+
+      document.getElementById("btnExportLocationsPng").addEventListener("click", () => {
+        closeModal("locationsModal");
+        document.getElementById("exportFormatSelect").value = "locations-card";
+        document.getElementById("exportPaletteSelect").value = state.exportPalette || "classic";
+        document.getElementById("exportMergeSelect").value = state.exportMerge || "merged";
+        document.getElementById("exportBookingLocSelect").value = state.exportShowBookingLoc || "show";
+        document.getElementById("exportTitleInput").value = state.exportTitle || "";
+        document.getElementById("exportDatesSelect").value = state.exportDates || "none";
+        document.getElementById("exportMondayDate").value = state.exportMondayDate || getDefaultMondayISO();
+        document.getElementById("exportFooterCheck").value = state.exportFooter || "date";
+        refreshExportPreview();
+        openModal("exportModal");
+      });
+
+      // People Summary
+      document.getElementById("btnPeopleSummary").addEventListener("click", () => {
+        renderPeopleSummaryModal();
+        openModal("peopleModal");
+      });
+
+      // Export Image Modal
+      document.getElementById("btnExportImage").addEventListener("click", () => {
+        document.getElementById("exportFormatSelect").value = state.exportFormat || "table";
+        document.getElementById("exportPaletteSelect").value = state.exportPalette || "classic";
+        document.getElementById("exportMergeSelect").value = state.exportMerge || "merged";
+        document.getElementById("exportBookingLocSelect").value = state.exportShowBookingLoc || "show";
+        document.getElementById("exportTitleInput").value = state.exportTitle || "";
+        document.getElementById("exportDatesSelect").value = state.exportDates || "none";
+        document.getElementById("exportMondayDate").value = state.exportMondayDate || getDefaultMondayISO();
+        document.getElementById("exportFooterCheck").value = state.exportFooter || "date";
+        refreshExportPreview();
+        openModal("exportModal");
+      });
+
+      [
+        "exportFormatSelect",
+        "exportPaletteSelect",
+        "exportMergeSelect",
+        "exportBookingLocSelect",
+        "exportTitleInput",
+        "exportDatesSelect",
+        "exportMondayDate",
+        "exportFooterCheck"
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener("input", refreshExportPreview);
+        document.getElementById(id).addEventListener("change", refreshExportPreview);
+      });
+
+      document.getElementById("btnDownloadPng").addEventListener("click", () => {
+        const canvas = buildExportCanvas();
+        const link = document.createElement("a");
+        const format = document.getElementById("exportFormatSelect").value;
+        link.download = format === "table" ? "arranjo-carrinhos.png" : `arranjo-${format}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("Imagem PNG baixada!");
+      });
+
+      document.getElementById("btnCopyPng").addEventListener("click", async () => {
+        try {
+          const canvas = buildExportCanvas();
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          showToast("Imagem copiada! Agora cole (Ctrl+V) no WhatsApp.");
+        } catch {
+          showToast("Seu navegador bloqueou copiar imagem. Use 'Baixar PNG'.");
+        }
+      });
+
+      // WhatsApp Modal
+      document.getElementById("btnWhatsAppText").addEventListener("click", () => {
+        document.getElementById("waTextOutput").value = generateWhatsAppText(waMode);
+        openModal("whatsappModal");
+      });
+
+      document.getElementById("waModeChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-wa-mode]");
+        if (!btn) return;
+        waMode = btn.dataset.waMode;
+        document.querySelectorAll("#waModeChips .chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("waTextOutput").value = generateWhatsAppText(waMode);
+      });
+
+      document.getElementById("btnCopyWaText").addEventListener("click", async () => {
+        const txt = document.getElementById("waTextOutput").value;
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("Texto copiado para enviar no WhatsApp!");
+        } catch {
+          const ta = document.getElementById("waTextOutput");
+          ta.select();
+          document.execCommand("copy");
+          showToast("Texto copiado!");
+        }
+      });
+
+      // Print
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+      // Settings & Backup
+      document.getElementById("btnSettings").addEventListener("click", () => {
+        renderSettingsModal();
+        openModal("settingsModal");
+      });
+
+      document.getElementById("toggleSunday").addEventListener("change", (e) => {
+        pushUndo();
+        state.includeSunday = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("toggleMergeTable").addEventListener("change", (e) => {
+        state.mergeTableDays = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("btnAddResource").addEventListener("click", () => {
+        const input = document.getElementById("newResourceInput");
+        const locInput = document.getElementById("newResourceLocInput");
+        const name = input.value.trim();
+        if (!name) return;
+        pushUndo();
+        state.resources.push({ id: "res_" + Date.now(), name, location: locInput.value.trim() });
+        input.value = "";
+        locInput.value = "";
+        saveState();
+        renderSettingsModal();
+        renderAll();
+        showToast(`"${name}" adicionado!`);
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `backup-arranjo-carrinhos-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup salvo!");
+      });
+
+      document.getElementById("btnImportJsonTrigger").addEventListener("click", () => {
+        document.getElementById("importJsonFile").click();
+      });
+
+      document.getElementById("importJsonFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.resources)) throw new Error("Formato inválido");
+            pushUndo();
+            state = migrateState(parsed);
+            saveState();
+            renderSettingsModal();
+            renderAll();
+            showToast("Backup restaurado com sucesso!");
+          } catch {
+            showToast("Arquivo de backup inválido.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnResetDefault").addEventListener("click", () => {
+        if (!confirm("Isso vai substituir a escala atual pelos dados originais da foto. Continuar?")) return;
+        pushUndo();
+        state = createInitialState();
+        saveState();
+        renderSettingsModal();
+        renderAll();
+        showToast("Dados restaurados para a escala inicial!");
+      });
+
+      // Init & refresh clock every 30s
+      renderAll();
+      setInterval(() => {
+        const conflicts = detectConflicts();
+        renderStatusCards(conflicts);
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
